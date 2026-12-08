@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, X, Shield, Edit2, Check, Save, AlertCircle, Type, UserPlus } from 'lucide-react';
 import { useAuth } from '../../../../core/context/AuthContext';
-import { RoleModel, defaultPermissions, emptyPermissions, MODULE_ACTIONS, ALL_MODULES, domainsForPost } from './role_model';
+import { RoleModel, defaultPermissions, emptyPermissions, MODULE_ACTIONS, ALL_MODULES, ROLE_DOMAINS } from './role_model';
 import { MODULE_ICONS, DOMAIN_ICONS, actionIcon } from './permissionIcons';
 import type { AppPermissions } from './role_model';
 import { validInput } from '../../../../core/functions/valiedinput';
 import { RoleUsersPicker } from './RoleUsersPicker';
 import { useMemberPerms, type MemberChanges } from './useMemberPerms';
 import './Roles.css';
+import { GroupLevel, levelOf } from './GroupLevel';
 import './RoleDialog.css';
 
 interface RoleDialogProps {
@@ -34,7 +35,7 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
   // A linked member tapped: the permissions shown and changed are theirs (saved with the role)
   // Groups folded (their pages hidden): a tap on a group's chevron
   // Opening (adding or editing): every group folded, the one needed is opened
-  const allFolded = () => new Set(domainsForPost(null).map(d => d.key));
+  const allFolded = () => new Set(ROLE_DOMAINS.map(d => d.key));
   const [folded, setFolded] = useState<Set<string>>(allFolded);
   const fold = (key: string) => setFolded(f => { const n = new Set(f); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   const member = useMemberPerms(accessLevel === 'full' ? defaultPermissions : appPerms);
@@ -124,7 +125,7 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
 
   // «تحديد الكل» / «إلغاء الكل»: every section and action of what is shown (the role's, or the tapped member's)
   // The groups shown: all for the role; a tapped member's by their post («الإدارة» last)
-  const domains = domainsForPost(member.focus && !member.focus.self ? member.focus.type : null);
+  const domains = ROLE_DOMAINS;
   const shownModules = modulesConfig.filter(m => domains.some(d => d.modules.includes(m.key)));
   const allOn = shownModules.every(m => Object.values(permsShown(m.key)).every(Boolean));
   const setAll = (checked: boolean) => shownModules.forEach(m => handleModuleToggle(m.key, checked));
@@ -195,8 +196,8 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
               </div>
               {domains.map(domain => {
                 const items = modulesConfig.filter(module => domain.modules.includes(module.key));
-                // The whole group on or off at once
-                const groupOn = items.every(m => Object.values(permsShown(m.key)).every(Boolean));
+                // The group's state: all, some, none (from its pages)
+                const level = levelOf(items.map(m => permsShown(m.key)));
                 return (
                   <div key={domain.key} className="rd-domain">
                     <h3 className="rd-domain-title">
@@ -212,19 +213,18 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
                       >
                         <ChevronDown size={18} />
                       </button>
-                      {/* The whole group on or off: the same switch as a page's */}
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={groupOn}
-                        aria-label={`${t(`roles_permissions.domains.${domain.key}`)} كاملاً`}
-                        title={groupOn ? 'إلغاء القسم' : 'تفعيل القسم'}
-                        className={`rd-switch rd-domain-switch ${groupOn ? 'on' : ''}`}
+                      {/* The whole group: none, some (view only, then chosen page by page), all */}
+                      <GroupLevel
+                        level={level}
+                        label={t(`roles_permissions.domains.${domain.key}`)}
                         disabled={member.focus?.self}
-                        onClick={() => items.forEach(m => handleModuleToggle(m.key, !groupOn))}
-                      >
-                        <i />
-                      </button>
+                        onPick={l => {
+                          if (l === 'part') {
+                            if (level !== 'part') items.forEach(m => { handleModuleToggle(m.key, false); handleActionChange(m.key, 'view', true); });
+                            setFolded(f => { const n = new Set(f); n.delete(domain.key); return n; });
+                          } else items.forEach(m => handleModuleToggle(m.key, l === 'all'));
+                        }}
+                      />
                     </h3>
                     <div className={`rd-fold ${folded.has(domain.key) ? 'closed' : ''}`}><div className="rd-fold-in"><div className="rd-fold-pad">
                     <div className={`rd-modules ${member.focus?.self ? 'locked' : ''}`}>

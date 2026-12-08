@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Save, Loader2, Mic, UserRound, Shapes, ArrowLeft, RotateCcw } from 'lucide-react';
 import { SidePanel } from '../../../shared/SidePanel';
 import { VoicePlayer } from './VoicePlayer';
-import { UserPicker } from '../../../shared/FormBits';
+import { MembersPicker } from '../../../shared/MembersPicker';
 import { VoiceInput } from './VoiceInput';
 import { recordInWindow, VOICE_NOTES } from './voiceNote';
 import type { TasksAdmin } from '../useTasks';
@@ -27,7 +27,10 @@ export const VoiceTaskForm: React.FC<{ c: TasksAdmin; task?: Task; mobile: boole
   // The voice itself (recorded with its words); editing: the one kept until it is recorded again
   const [audio, setAudio] = useState<Blob | null>(null);
   const [heard, setHeard] = useState(task?.audio_url || '');
-  const [assignee, setAssignee] = useState(String(task?.assignee?.id ?? ''));
+  // Its members: one task for several at once; editing: its members, others can be added or removed
+  const own = String(task?.assignee?.id ?? '');
+  const given = task?.assignees?.map(u => String(u.id));
+  const [assignees, setAssignees] = useState<string[]>(given?.length ? given : own ? [own] : []);
   const [nature, setNature] = useState<TaskNature | ''>(task?.nature || '');
   const [saving, setSaving] = useState(false);
   const spoken = text.trim();
@@ -69,7 +72,9 @@ export const VoiceTaskForm: React.FC<{ c: TasksAdmin; task?: Task; mobile: boole
 
   const save = async () => {
     // Choices: their message in a snackbar
-    if (!assignee) return warn('اختر المكلّف');
+    // One task for all of them: its first member stays first while still chosen
+    const members = assignees.includes(own) ? [own, ...assignees.filter(a => a !== own)] : assignees;
+    if (!members.length) return warn('اختر المكلّف');
     if (!nature) return warn('اختر طبيعة التنبيه');
     setSaving(true);
     try {
@@ -80,7 +85,8 @@ export const VoiceTaskForm: React.FC<{ c: TasksAdmin; task?: Task; mobile: boole
         details: spoken.length > 200 ? spoken : null,
         kind: 'voice',
         nature,
-        assignee_id: Number(assignee),
+        assignee_id: Number(members[0]),
+        assignee_ids: members.map(Number),
         audio,
       });
     } catch (e) {
@@ -154,7 +160,7 @@ export const VoiceTaskForm: React.FC<{ c: TasksAdmin; task?: Task; mobile: boole
           </button>}
         </div>
 
-        <UserPicker mobile={mobile} label="المكلّف" icon={UserRound} value={assignee} users={c.users} onChange={setAssignee} placeholder="—" />
+        <MembersPicker label="المكلّفون" icon={UserRound} value={assignees} users={c.users} onChange={setAssignees} placeholder="اختر عضواً أو أكثر" />
 
         <div className="tk-field">
           <span className="tk-label"><Shapes size={14} />طبيعة التنبيه</span>

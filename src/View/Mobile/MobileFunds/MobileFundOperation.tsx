@@ -10,6 +10,7 @@ import { OPERATIONS, fundIcon, balanceOf } from './fundUtils';
 import type { DebtPrefill } from '../../Screen/Debts/parts/DebtForm';
 import '../MobileEvaluations/MobileEvaluations.css';
 import { showSnackbar } from '../../../core/functions/Snacpar';
+import { DateInput } from '../../shared/DateInput';
 
 interface MobileFundOperationProps {
   fund: Fund;
@@ -155,7 +156,7 @@ export const MobileFundOperation: React.FC<MobileFundOperationProps> = ({ fund, 
 
         <label className="me-field">
           <span className="me-label"><Calendar size={14} /> التاريخ</span>
-          <input className="me-input" type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
+          <DateInput className="me-input" type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
         </label>
         <div className="mfd-quick">
           {([['اليوم', 0], ['أمس', -1]] as const).map(([l, d]) => (

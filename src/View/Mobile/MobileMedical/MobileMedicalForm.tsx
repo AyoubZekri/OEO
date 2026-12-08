@@ -13,6 +13,7 @@ import { TYPE_LABELS } from '../MobileMembers/memberLabels';
 import { type MedicalMode, personName, personPhoto, dayOnly } from './medicalUtils';
 import '../MobileEvaluations/MobileEvaluations.css';
 import { showSnackbar } from '../../../core/functions/Snacpar';
+import { DateInput } from '../../shared/DateInput';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- people come untyped from the API */
 
@@ -64,7 +65,7 @@ export const MobileMedicalForm: React.FC<MobileMedicalFormProps> = ({ record, mo
         const doctorList = all.filter((i: any) => {
           const type = i.type?.trim();
           const role = i.role?.name?.trim();
-          return type === 'طبيب' || type === 'doctor' || role === 'طبيب' || role === 'طبيب الفريق'
+          return type === 'طبيب' || type === 'doctor' || type === 'coach' || role === 'طبيب' || role === 'طبيب الفريق'
             || (role && role.includes('طبيب')) || (type && type.includes('طبيب'));
         });
         if (record?.player && !playerList.some((p: any) => p.id == record.player_id)) playerList.push(record.player);
@@ -146,7 +147,7 @@ export const MobileMedicalForm: React.FC<MobileMedicalFormProps> = ({ record, mo
     return (
       <label className="me-field">
         <span className="me-label"><Icon size={14} /> {label}</span>
-        <input className="me-input" type="date" dir="ltr" value={form[field]} onChange={e => set(field, e.target.value)} />
+        <DateInput className="me-input" type="date" dir="ltr" value={form[field]} onChange={e => set(field, e.target.value)} />
       </label>
     );
   };

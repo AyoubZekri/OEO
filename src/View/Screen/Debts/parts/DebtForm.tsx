@@ -7,6 +7,7 @@ import { moneyText } from '../../../Mobile/MobileContracts/contractUtils';
 import type { DebtsController } from '../useDebtsController';
 import { DEBT_NATURES, todayIso, type Debt, type DebtKind } from '../debtUtils';
 import { showSnackbar } from '../../../../core/functions/Snacpar';
+import { DateInput } from '../../../shared/DateInput';
 
 /** A block of the form, same look as the travels form: its title, then its fields */
 const Section: React.FC<{ icon: typeof Tag; title: string; children: React.ReactNode }> = ({ icon: Icon, title, children }) => (
@@ -164,12 +165,12 @@ export const DebtForm: React.FC<{ c: DebtsController; debt: Debt | null; initial
           <div className="tk-grid-2">
             <label className="tk-field">
               <span className="tk-label"><CalendarDays size={14} />تاريخ الدين</span>
-              <input className={`tk-input ${missing('date')}`} type="date" value={debtDate} onChange={e => setDebtDate(e.target.value)} />
+              <DateInput className={`tk-input ${missing('date')}`} type="date" value={debtDate} onChange={e => setDebtDate(e.target.value)} />
               <FieldError text={err('date')} />
             </label>
             <label className="tk-field">
               <span className="tk-label"><CalendarDays size={14} />تاريخ الاستحقاق</span>
-              <input className={`tk-input ${missing('due')}`} type="date" value={dueDate} min={debtDate} onChange={e => setDueDate(e.target.value)} />
+              <DateInput className={`tk-input ${missing('due')}`} type="date" value={dueDate} min={debtDate} onChange={e => setDueDate(e.target.value)} />
               <FieldError text={err('due')} />
             </label>
           </div>

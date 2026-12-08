@@ -173,8 +173,18 @@ export const useRolesController = () => {
     }
   };
 
+  /** Several roles at once (the bar at the bottom, asked there first) */
+  const deleteRoles = async (ids: string[]) => {
+    setIsLoading(true);
+    const results = await Promise.all(ids.map(id => rolesData.deleteRole(id)));
+    if (results.some(r => !r || r.error)) showAlert(ids.length === 1 ? 'حدث خطأ أثناء حذف الدور' : 'تعذر حذف بعض الأدوار');
+    await fetchRoles();
+    setIsLoading(false);
+  };
+
   return {
     roles,
+    deleteRoles,
     sections, saveSection, deleteSections, moveRole,
     isDialogOpen,
     roleToEdit,

@@ -15,6 +15,7 @@ import { useIsMobile } from '../../../core/functions/useIsMobile';
 import { MobileReports } from '../../Mobile/MobileReports/MobileReports';
 import './Reports.css';
 import { StateIcon } from '../../widget/StateIcon';
+import { DateInput } from '../../shared/DateInput';
 
 export const Reports: React.FC = () => {
   const { t } = useTranslation();
@@ -78,7 +79,7 @@ export const Reports: React.FC = () => {
         </div>
         <div className="filter-group">
           <label>{t('reports.from_date')}</label>
-          <input 
+          <DateInput 
             type="date" 
             className="form-control" 
             value={controller.fromDate}
@@ -87,7 +88,7 @@ export const Reports: React.FC = () => {
         </div>
         <div className="filter-group">
           <label>{t('reports.to_date')}</label>
-          <input 
+          <DateInput 
             type="date" 
             className="form-control" 
             value={controller.toDate}
@@ -266,7 +267,8 @@ export const Reports: React.FC = () => {
   return (
     <div className="reports-container">
 
-      <div className="tabs-container">
+      {/* The report categories stay on top while the report scrolls */}
+      <div className="tabs-container sticky-top">
         {categories.map((cat) => (
           <button
             key={cat.id}

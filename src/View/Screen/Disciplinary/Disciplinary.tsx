@@ -244,8 +244,8 @@ export const Disciplinary: React.FC<{ personal?: boolean }> = ({ personal = fals
         />
       ) : (
       <>
-      {/* Header section */}
-      <div className="members-header">
+      {/* Header section: stays on top while the actions scroll */}
+      <div className="members-header sticky-top">
 
 
           <div className="members-actions">

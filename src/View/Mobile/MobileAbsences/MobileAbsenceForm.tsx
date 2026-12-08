@@ -6,6 +6,7 @@ import { MobileSelect } from '../widgets/MobileSelect';
 import { isoDay } from '../MobileTrainingSessions/sessionUtils';
 import { ABSENCE_TYPES, EVENT_CATEGORIES, memberName, memberRole, memberTeam, initials } from '../../Screen/Absence/absenceUtils';
 import '../MobileEvaluations/MobileEvaluations.css';
+import { DateInput } from '../../shared/DateInput';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- members and meetings come untyped from the API */
 
@@ -179,7 +180,7 @@ export const MobileAbsenceForm: React.FC<MobileAbsenceFormProps> = ({ members, m
       <section className="me-card">
         <label className="me-field">
           <span className="me-label"><Calendar size={14} /> التاريخ</span>
-          <input className={`me-input ${showErrors && !date ? 'is-missing' : ''}`} type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
+          <DateInput className={`me-input ${showErrors && !date ? 'is-missing' : ''}`} type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
           {showErrors && !date && <p className="mab-error"><AlertCircle size={14} /> حدد التاريخ</p>}
         </label>
         <div className="mab-dates">

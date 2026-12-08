@@ -91,6 +91,8 @@ export const MobileMeetings: React.FC<MobileMeetingsProps> = ({ c, canAdd }) => 
             )}
           </section>
 
+          {/* «القادمة / السابقة» stay under the app bar while the meetings scroll */}
+          <div className="sticky-top-m">
           <div className="mmg-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={period === 'upcoming'} className={period === 'upcoming' ? 'active' : ''} onClick={() => setPeriod('upcoming')}>
               القادمة <span>{upcoming.length}</span>
@@ -98,6 +100,7 @@ export const MobileMeetings: React.FC<MobileMeetingsProps> = ({ c, canAdd }) => 
             <button type="button" role="tab" aria-selected={period === 'past'} className={period === 'past' ? 'active' : ''} onClick={() => setPeriod('past')}>
               السابقة <span>{past.length}</span>
             </button>
+          </div>
           </div>
 
           {list.length === 0 ? (

@@ -14,6 +14,7 @@ import axios from 'axios';
 import type { ClearanceSummary } from './clearance';
 import { confirmDelete } from '../../shared/confirmDelete';
 import { showSnackbar } from '../../../core/functions/Snacpar';
+import { postLabel } from '../../Mobile/MobileMembers/memberLabels';
 
 export const useMembersController = () => {
   const [members, setMembers] = useState<MemberModel[]>([]);
@@ -142,7 +143,8 @@ export const useMembersController = () => {
     setFormData({
       first_name: '',
       last_name: '',
-      type: 'player',
+      // Staff by default («إداري»); «لاعب» is a tap away
+      type: 'admin',
       national_id: '',
       phone: '',
       place_of_birth: '',
@@ -203,9 +205,13 @@ export const useMembersController = () => {
   const handleSaveMember = async (e: React.FormEvent) => {
     e.preventDefault();
     const empty: Record<string, boolean> = { first_name: !String(formData.first_name || '').trim(), last_name: !String(formData.last_name || '').trim() };
-    if (accountMode && !memberToEdit) {
-      empty.email = !/^\S+@\S+\.\S+$/.test(String(formData.email || '').trim());
-      empty.password = String(formData.password || '').length < 6;
+    // The account (a role's window): both may stay empty — a generated email (member<id>@oeo.com) and a random
+    // password (added) or the same one (edited); what is typed must be right
+    if (accountMode) {
+      const email = String(formData.email || '').trim();
+      const password = String(formData.password || '');
+      empty.email = !!email && !/^\S+@\S+\.\S+$/.test(email);
+      empty.password = !!password && password.length < 6;
     }
     // An added document: its name (under it) and its file (a snackbar); a row left fully empty is skipped
     const docs = newDocs.filter(d => d.name.trim() || d.file);
@@ -385,7 +391,7 @@ export const useMembersController = () => {
 
   const filteredMembers = members.filter(member => {
     const searchLower = searchQuery.toLowerCase();
-    const typeArabic = member.type === 'player' ? 'لاعب' : member.type === 'coach' ? 'مدرب' : member.type === 'assistant_coach' ? 'مساعد مدرب' : member.type === 'goalkeeper_coach' ? 'مدرب حراس' : member.type === 'equipment_manager' ? 'مسؤول العتاد' : member.type === 'admin' ? 'إداري' : member.type === 'doctor' ? 'طبيب' : member.type === 'employee' ? 'موظف' : member.type === 'general_coordinator' ? 'المنسق العام' : member.type === 'supervisor' ? 'المشرف' : member.type === 'accountant' ? 'محاسب' : 'موظف';
+    const typeArabic = postLabel(member.type) || 'عضو';
     
     const matchesSearch = 
       member.first_name.toLowerCase().includes(searchLower) ||

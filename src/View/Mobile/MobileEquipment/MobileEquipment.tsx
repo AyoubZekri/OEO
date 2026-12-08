@@ -37,11 +37,14 @@ export const MobileEquipment: React.FC<MobileEquipmentProps> = ({ c, can }) => {
     <div className="meq-page">
       <MobileAppBar title="العتاد" />
 
+      {/* The search stays under the app bar while the equipment scrolls */}
+      <div className="sticky-top-m">
       <label className="meq-search">
         <Search size={17} />
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث باسم العتاد" />
         {query && <button type="button" onClick={() => setQuery('')} aria-label="مسح البحث"><X size={15} /></button>}
       </label>
+      </div>
 
       {c.isLoading && !c.equipments.length ? (
         <MobileLoader text="جاري تحضير العتاد..." />

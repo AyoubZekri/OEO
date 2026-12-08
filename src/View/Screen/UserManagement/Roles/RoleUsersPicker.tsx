@@ -17,7 +17,7 @@ import { TYPE_LABELS } from '../../../Mobile/MobileMembers/memberLabels';
 import './RoleUsersPicker.css';
 
 /** own: the member's own permissions (stored), null: the role's */
-interface PickUser { id: string; name: string; email: string; roleId: string; roleName: string; own: string | null; type: string | null }
+interface PickUser { id: string; name: string; email: string; roleId: string; roleName: string; own: string | null; type: string | null; memberId: string | null }
 
 const ownOf = (raw: string | null): AppPermissions | null => {
   if (!raw) return null;
@@ -49,11 +49,16 @@ export const RoleUsersPicker: React.FC<{
   // The users page lives here now: its actions by the same rights
   const canEditUsers = isFullAccess || permissions.usersAndRoles.editUsers;
   const canDeleteUsers = isFullAccess || permissions.usersAndRoles.deleteUsers;
+  // A member (and their account): the members' rights are enough too
+  const canEditOf = (u: PickUser) => canEditUsers || (!!u.memberId && permissions.members.edit);
+  const canDeleteOf = (u: PickUser) => canDeleteUsers || (!!u.memberId && permissions.members.delete);
   const isMobile = useIsMobile();
   const [users, setUsers] = useState<PickUser[] | null>(null);
   const [query, setQuery] = useState('');
   // A member's account being edited (their ⋮)
   const [editingId, setEditingId] = useState<string | null>(null);
+  // A member being edited (their ⋮ «تعديل»): the same form as «إضافة»
+  const [editingMember, setEditingMember] = useState<string | null>(null);
 
   // The latest choice, for answers that arrive later
   const valueRef = useRef(value);
@@ -65,7 +70,7 @@ export const RoleUsersPicker: React.FC<{
     try {
       const res = await client.get('/users');
       const raw: Record<string, unknown>[] = Array.isArray(res.data) ? res.data : res.data?.data || [];
-      const list = raw.map(u => ({ id: String(u.id), name: String(u.name || ''), email: String(u.email || ''), roleId: u.role_id == null ? '' : String(u.role_id), roleName: String((u.role as { name?: string } | null)?.name || ''), own: typeof u.permissions === 'string' && u.permissions ? u.permissions : null, type: ((u.individual as { type?: string } | null)?.type) ?? null }));
+      const list = raw.map(u => ({ id: String(u.id), name: String(u.name || ''), email: String(u.email || ''), roleId: u.role_id == null ? '' : String(u.role_id), roleName: String((u.role as { name?: string } | null)?.name || ''), own: typeof u.permissions === 'string' && u.permissions ? u.permissions : null, type: ((u.individual as { type?: string } | null)?.type) ?? null, memberId: (u.individual as { id?: number } | null)?.id != null ? String((u.individual as { id: number }).id) : null }));
       const before = new Set((usersRef.current || []).map(u => u.id));
       setUsers(list);
       if (valueRef.current === null) {
@@ -147,11 +152,18 @@ export const RoleUsersPicker: React.FC<{
     </>
   );
 
-  /** A user's account deleted (asked first): gone from the list and from the role */
+  /** Deleting one: a member goes with their account (as on the members page); an account with no member, alone */
   const removeUser = async (u: PickUser) => {
-    if (!(await confirmDelete('حذف المستخدم؟', u.name))) return;
+    if (!(await confirmDelete(u.memberId ? 'حذف العضو؟' : 'حذف المستخدم؟', u.name))) return;
     try {
-      await client.post('/users/delete', { id: Number(u.id) });
+      if (u.memberId) {
+        const res = await client.post('/individuals/delete', { id: Number(u.memberId) });
+        // Its account kept (history, or one's own): said
+        const kept = (res.data as { account_kept?: string } | undefined)?.account_kept;
+        if (kept) { showAlert(`حُذف العضو. ${kept}`, 'info'); setUsers(list => (list || []).map(x => (x.id === u.id ? { ...x, memberId: null, type: null } : x))); return; }
+      } else {
+        await client.post('/users/delete', { id: Number(u.id) });
+      }
       if (focusId === u.id) onFocus?.(null);
       if (chosen.has(u.id)) onChange([...chosen].filter(x => x !== u.id));
       setUsers(list => (list || []).filter(x => x.id !== u.id));
@@ -164,11 +176,12 @@ export const RoleUsersPicker: React.FC<{
   const menuOf = (u: PickUser) => {
     const self = String(me?.id ?? '') === u.id;
     return [
-      ...(canEditUsers ? [
-        { key: 'edit', label: 'تعديل المستخدم', icon: Pencil, color: '#f97316', onClick: () => setEditingId(u.id) },
+      ...(canEditOf(u) ? [
+        { key: 'edit', label: 'تعديل', icon: Pencil, color: '#f97316', onClick: () => (u.memberId ? setEditingMember(u.memberId) : setEditingId(u.id)) },
         { key: 'whatsapp', label: 'إرسال البريد وكلمة المرور', icon: Send, color: '#16a34a', onClick: () => sendLoginWhatsApp({ id: u.id, email: u.email }) },
       ] : []),
-      ...(canDeleteUsers && !self ? [{ key: 'delete', label: 'حذف المستخدم', icon: Trash2, danger: true, onClick: () => removeUser(u) }] : []),
+      // Always there (one's own account: said why it can't be)
+      ...(canDeleteOf(u) ? [{ key: 'delete', label: 'حذف', icon: Trash2, danger: true, onClick: () => (self ? showAlert('لا يمكنك حذف حسابك الحالي', 'info') : removeUser(u)) }] : []),
     ];
   };
 
@@ -225,6 +238,7 @@ export const RoleUsersPicker: React.FC<{
       </div>
 
       {editingId && <EditUserWindow userId={editingId} mobile={isMobile} onClose={() => { setEditingId(null); load(false); }} />}
+      {editingMember && <AddMemberWindow mobile={isMobile} memberId={editingMember} onClose={() => { setEditingMember(null); load(false); }} />}
       {addOpen && <AddMemberWindow mobile={isMobile} onClose={() => { onAddClose?.(); load(true); }} />}
     </div>
   );

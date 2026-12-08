@@ -49,8 +49,8 @@ export const Meetings: React.FC = () => {
 
   return (
     <div className="visits-tab-container fade-in">
-      {/* Header Section: the add button on the right (the page is right to left) */}
-      <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '30px' }}>
+      {/* Header Section: the add button on the right (the page is right to left); stays on top while the meetings scroll */}
+      <div className="sticky-top" style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '30px' }}>
         {hasAccess(permissions.meetings.add) && (
           <button className="add-eq-btn" onClick={() => openAdd()}>
             <Plus size={20} />

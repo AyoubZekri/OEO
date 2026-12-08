@@ -811,3 +811,7 @@ body:not(.dark-mode) .mus-stats .amber svg, body:not(.dark-mode) .mus-stats .amb
 /* «إضافة عضو», with the access levels: a whole row under them, in orange */
 .mus-levels button.member { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; padding: 12px 8px; border-style: dashed; border-color: #f97316; color: #f97316; }
 .mus-levels button.member strong { color: #ea580c; }
+
+/* A role held (selected): as the tasks */
+.mus-card.tsk-picked { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-bg); }
+.mus-card.tsk-picked .mus-role-icon { background: var(--accent); color: #fff; }

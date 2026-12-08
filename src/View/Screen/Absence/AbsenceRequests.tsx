@@ -76,6 +76,8 @@ export const AbsenceRequests: React.FC = () => {
         </div>
       </section>
 
+      {/* The tabs and the filters stay on top while the page scrolls (the title above goes) */}
+      <div className="sticky-top mid stack">
       {/* Tabs */}
       <div className="ab-tabs" role="tablist">
         {tabs.map(t => (
@@ -140,6 +142,7 @@ export const AbsenceRequests: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
 
       {/* Members */}
       {controller.activeTab === 'members' && (

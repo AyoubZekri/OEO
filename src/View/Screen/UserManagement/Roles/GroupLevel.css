@@ -1,0 +1,19 @@
+/* A group's three states on its bar: «لا شيء» · «جزئي» (pale green) · «الكل» (deep green) */
+.glv { margin-inline-start: auto; flex-shrink: 0; display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: rgba(255, 255, 255, 0.8); border: 1px solid #fed7aa; }
+.glv button { height: 28px; padding: 0 10px; border: none; border-radius: 8px; background: transparent; color: #9a3412; font: inherit; font-size: 0.76rem; font-weight: 800; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+.glv button:hover:not(:disabled):not(.on) { background: rgba(249, 115, 22, 0.08); }
+.glv button:disabled { cursor: not-allowed; opacity: 0.6; }
+.glv button.on { background: #e5e7eb; color: #374151; }
+.glv-part button.on { background: #D1FAE5; color: #047857; box-shadow: inset 0 0 0 1px #A7F3D0; }
+.glv-all button.on { background: #059669; color: #fff; }
+/* The bar's fold button sits before it */
+.rd-domain-title .rd-domain-fold + .glv,
+.mus-domain-title .rd-domain-fold + .glv { margin-inline-start: 0; }
+
+body.dark-mode .glv { background: rgba(255, 255, 255, 0.05); border-color: rgba(249, 115, 22, 0.35); }
+body.dark-mode .glv button { color: #fdba74; }
+body.dark-mode .glv button.on { background: rgba(148, 163, 184, 0.25); color: #e5e7eb; }
+body.dark-mode .glv-part button.on { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; box-shadow: none; }
+body.dark-mode .glv-all button.on { background: #059669; color: #fff; }
+/* Phones: a little tighter, the group's name keeps its room */
+.mus-domain-title .glv button { padding: 0 8px; font-size: 0.72rem; }

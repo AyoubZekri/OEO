@@ -291,45 +291,14 @@ export const PERMISSION_DOMAINS: { key: string; label: string; modules: Permissi
 
 export const ALL_MODULES = PERMISSION_DOMAINS.flatMap(d => d.modules);
 
-/** A member's post → the permission groups of theirs (the staff: the sport; the equipment manager: the equipment…) */
-const POST_DOMAINS: Record<string, string[]> = {
-  coach: ['sport'],
-  assistant_coach: ['sport'],
-  goalkeeper_coach: ['sport'],
-  physical_trainer: ['sport'],
-  doctor: ['sport'],
-  equipment_manager: ['equipment'],
-  employee: ['admin'],
-  accountant: ['finance'],
-  admin: ['admin'],
-};
+/** At the bottom: «الإدارة» (with the members and their discipline), then «إدارة النظام» the very last */
+const BOTTOM_DOMAINS = ['admin', 'system'];
 
-/** At the bottom for everyone, off until turned on: «الإدارة» (with the members and their discipline) */
-const BOTTOM_DOMAINS = ['admin'];
-
-/**
- * The groups shown for a member in the role's window, in order: their post's, then «الإدارة» at the bottom — for
- * everyone, off until turned on. Another post (a player…): every group, «الإدارة» last.
- */
-export const domainsForPost = (type?: string | null) => {
-  const own = (type ? POST_DOMAINS[type] : undefined) ?? PERMISSION_DOMAINS.map(d => d.key);
-  // «إدارة النظام» (when shown) is always the very last, after «الإدارة»
-  const keys = [...own.filter(k => !BOTTOM_DOMAINS.includes(k) && k !== 'system'), ...BOTTOM_DOMAINS, ...(own.includes('system') ? ['system'] : [])];
-  return keys.map(k => PERMISSION_DOMAINS.find(d => d.key === k)!).filter(Boolean);
-};
-
-/**
- * A member's permissions, kept to the groups shown for them: the others off; the bottom ones off to start with — unless
- * they are the post's own (the employee's «الإدارة»), or keepBottom (a member's own, when editing)
- */
-export const permissionsForPost = (base: AppPermissions, type?: string | null, keepBottom = false): AppPermissions => {
-  const keep = new Set(domainsForPost(type).filter(d => keepBottom || !BOTTOM_DOMAINS.includes(d.key) || (POST_DOMAINS[type || ''] || []).includes(d.key)).flatMap(d => d.modules));
-  const result = JSON.parse(JSON.stringify(base)) as Record<string, Record<string, boolean>>;
-  ALL_MODULES.forEach(m => {
-    if (!keep.has(m)) Object.keys(result[m] || {}).forEach(a => { result[m][a] = false; });
-  });
-  return result as unknown as AppPermissions;
-};
+/** The groups in the role's window, the same for every member (whatever their post): «الإدارة» then «إدارة النظام» last */
+export const ROLE_DOMAINS = [
+  ...PERMISSION_DOMAINS.filter(d => !BOTTOM_DOMAINS.includes(d.key)),
+  ...BOTTOM_DOMAINS.map(k => PERMISSION_DOMAINS.find(d => d.key === k)!).filter(Boolean),
+];
 
 const buildPermissions = (value: boolean): AppPermissions => {
   const result: Record<string, Record<string, boolean>> = {};

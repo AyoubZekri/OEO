@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Eye, Pencil, Trash2, ShieldCheck, ShieldAlert, FolderInput, FolderOpen, FolderPlus, ChevronDown, Check, X, Layers } from 'lucide-react';
+import { Plus, Eye, ShieldCheck, ShieldAlert, FolderInput, FolderOpen, FolderPlus, ChevronDown, Check, X, Layers } from 'lucide-react';
 import { MoveToSection, SectionDialog, type SectionFilter } from '../../Screen/UserManagement/Roles/RoleSections';
 import type { RoleSection } from '../../Screen/UserManagement/Roles/RolesController';
 import '../widgets/MobileSelect.css';
@@ -39,20 +39,21 @@ export const MobileRoles: React.FC<{ c: ReturnType<typeof useRolesController>; c
   const closeSheet = () => { sectionSelect.clear(); setSheetOpen(false); };
   const pickFilter = (f: SectionFilter) => { onFilter(f); closeSheet(); };
   const shown = c.roles.filter(r => filter === 'all' || (filter === 'none' ? !r.sectionId : r.sectionId === filter));
+  // Holding a role selects it (then a tap adds others): the bar at the bottom edits it or deletes them — as the tasks
+  const roleSelect = useTaskSelection(can.edit || can.delete);
 
   const menuItems = (r: RoleModel): MobileRowMenuItem[] => [
     { key: 'view', label: 'عرض الصلاحيات', icon: Eye, color: '#f97316', onClick: () => setDetailsId(r.id) },
-    ...(can.edit ? [{ key: 'edit', label: t('roles_permissions.edit_permissions'), icon: Pencil, color: '#f97316', onClick: () => c.openEditDialog(r) }] : []),
     ...(can.edit && c.sections.length > 0 ? [{ key: 'move', label: 'نقل إلى قسم', icon: FolderInput, color: '#f97316', onClick: () => setMoving(r) }] : []),
-    ...(can.delete ? [{ key: 'delete', label: 'حذف', icon: Trash2, danger: true, onClick: () => c.handleDeleteRole(r.id) }] : []),
   ];
 
   return (
     <div className="mus-page">
-      <MobileAppBar title="الأدوار والصلاحيات" />
+      <MobileAppBar title="إدارة المستخدمين" />
 
       {c.sections.length > 0 && (
-        <div className="rsec-mrow">
+        // The section filter stays under the app bar while the roles scroll (as the home page's filters)
+        <div className="rsec-mrow tsk-sticky-m">
           <button type="button" className={`rsec-mtrigger ${filter !== 'all' ? 'active' : ''}`} onClick={() => setSheetOpen(true)}>
             <FolderOpen size={16} />
             <span><small>القسم</small><strong>{filterLabel}</strong></span>
@@ -115,18 +116,20 @@ export const MobileRoles: React.FC<{ c: ReturnType<typeof useRolesController>; c
           {shown.map(r => {
             const isFull = r.accessLevel === 'full';
             const on = enabledModules(r);
-            const open = () => setDetailsId(r.id);
+            // A tap: its edit (its permissions shown only to who cannot edit)
+            const open = () => { if (can.edit) c.openEditDialog(r); else setDetailsId(r.id); };
+            const picked = roleSelect.picked({ id: Number(r.id) });
             return (
               <article
                 key={r.id}
-                className={`mus-card ${isFull ? 'full' : 'partial'}`}
+                className={`mus-card ${isFull ? 'full' : 'partial'} ${roleSelect.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''}`}
                 role="button"
                 tabIndex={0}
-                onClick={open}
+                {...roleSelect.rowProps({ id: Number(r.id) }, open)}
                 onKeyDown={e => { if (e.key === 'Enter') open(); }}
               >
                 <div className="mus-card-top">
-                  <span className="mus-role-icon">{isFull ? <ShieldCheck size={22} /> : <ShieldAlert size={22} />}</span>
+                  <span className="mus-role-icon">{picked ? <Check size={20} strokeWidth={3} /> : isFull ? <ShieldCheck size={22} /> : <ShieldAlert size={22} />}</span>
                   <span className="mus-card-text">
                     <strong>{r.name}</strong>
                     <em className="mus-level">{isFull ? t('roles_permissions.full_access') : t('roles_permissions.partial_access')}</em>
@@ -149,18 +152,26 @@ export const MobileRoles: React.FC<{ c: ReturnType<typeof useRolesController>; c
         </div>
       )}
 
-      {/* «قسم جديد» above «إضافة دور» */}
-      {can.add && (
+      {/* «قسم جديد» above «إضافة دور» (hidden while roles are selected: the bar takes their place) */}
+      {can.add && !roleSelect.active && (
         <button type="button" className="mus-fab second" onClick={() => setEditingSection('new')} aria-label="قسم جديد" title="قسم جديد">
           <FolderPlus size={21} strokeWidth={2.2} />
         </button>
       )}
-      {can.add && (
+      {can.add && !roleSelect.active && (
         <button type="button" className="mus-fab" onClick={c.openAddDialog} aria-label={t('roles_permissions.add_role')} title={t('roles_permissions.add_role')}>
           <Plus size={22} strokeWidth={2.5} />
         </button>
       )}
 
+      <TaskSelectionBar
+        s={roleSelect}
+        tasks={shown.map(r => ({ id: Number(r.id) }))}
+        mobile
+        of="roles"
+        onEdit={can.edit ? id => { const r = c.roles.find(x => x.id === String(id)); if (r) c.openEditDialog(r); } : undefined}
+        onDelete={can.delete ? ids => c.deleteRoles(ids.map(String)) : undefined}
+      />
       <TaskSelectionBar
         s={sectionSelect}
         tasks={c.sections.map(x => ({ id: Number(x.id) }))}

@@ -43,7 +43,9 @@ export const MobileMedical: React.FC<{ c: ReturnType<typeof useMedicalController
         <MobileLoader text="جاري تحميل السجلات الطبية..." />
       ) : (
         <>
+          {/* It stays under the app bar while the files scroll */}
           {c.members.length > 0 && (
+            <div className="sticky-top-m">
             <MobileSelect
               label="تصفية حسب العضو"
               icon={Users}
@@ -59,6 +61,7 @@ export const MobileMedical: React.FC<{ c: ReturnType<typeof useMedicalController
                 </button>
               )}
             />
+            </div>
           )}
 
           {list.length === 0 ? (

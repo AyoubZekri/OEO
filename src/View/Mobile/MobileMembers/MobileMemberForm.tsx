@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Camera, RefreshCw, User, IdCard, Phone, Shirt, Users, MapPin, CalendarDays, Mail, HeartHandshake, Landmark, UploadCloud, CheckCircle2, Eye, Trophy, FileText, Save, X, Plus, Lock } from 'lucide-react';
+import { ArrowRight, Camera, RefreshCw, User, IdCard, Phone, Shirt, Users, MapPin, CalendarDays, Mail, Landmark, UploadCloud, CheckCircle2, Eye, Trophy, FileText, Save, X, Plus, Lock } from 'lucide-react';
 import defaultAvatar from '../../../assets/AVETER.png';
 import { Applink } from '../../../LinkApi';
 import { processImage } from '../../../core/functions/processImage';
@@ -9,26 +9,15 @@ import type { MobileSelectOption } from '../widgets/MobileSelect';
 import type { useMembersController } from '../../Screen/Members/MembersController';
 import './MobileMemberForm.css';
 import { openDocument } from '../../widget/openDocument';
+import { POSTS, TYPE_LABELS } from './memberLabels';
+import { DateInput } from '../../shared/DateInput';
 
 interface MobileMemberFormProps {
   controller: ReturnType<typeof useMembersController>;
 }
 
-// The posts from the most to the least important
-const TYPE_OPTIONS = [
-  { value: 'player', label: 'لاعب' },
-  { value: 'supervisor', label: 'المشرف' },
-  { value: 'general_coordinator', label: 'المنسق العام' },
-  { value: 'admin', label: 'إداري' },
-  { value: 'accountant', label: 'محاسب' },
-  { value: 'coach', label: 'مدرب' },
-  { value: 'assistant_coach', label: 'مساعد مدرب' },
-  { value: 'goalkeeper_coach', label: 'مدرب حراس' },
-  { value: 'physical_trainer', label: 'محضر بدني' },
-  { value: 'doctor', label: 'طبيب' },
-  { value: 'equipment_manager', label: 'مسؤول العتاد' },
-  { value: 'employee', label: 'موظف' },
-];
+// The posts (shared labels): «لاعب», then the staff's four
+const TYPE_OPTIONS = Object.entries(POSTS).map(([value, label]) => ({ value, label }));
 
 /** The staff's posts (every type but «لاعب»): a player or staff member is told by the type, no column of its own */
 const STAFF_OPTIONS = TYPE_OPTIONS.filter(o => o.value !== 'player');
@@ -143,7 +132,7 @@ export const MobileMemberForm: React.FC<MobileMemberFormProps> = ({ controller }
   };
 
   const fullName = `${formData.first_name || ''} ${formData.last_name || ''}`.trim();
-  const typeLabel = TYPE_OPTIONS.find(o => o.value === formData.type)?.label;
+  const typeLabel = TYPE_LABELS[formData.type];
 
   const documents: { label: string; file: File | null; setFile: (f: File | null) => void; existing?: string | File | null }[] = [
     { label: 'البطاقة الوطنية', file: nationalIdFile, setFile: setNationalIdFile, existing: memberToEdit?.national_id_document },
@@ -197,14 +186,15 @@ export const MobileMemberForm: React.FC<MobileMemberFormProps> = ({ controller }
           </button>
         </div>
 
-        {/* From a role's window: the account too, as on the users page (its email is the member's) */}
-        {controller.accountMode && !memberToEdit && (
+        {/* From a role's window: the account too (its email is the member's). Both may stay empty: a generated
+            email (member<id>@oeo.com), and the default password (random when added, the same when edited) */}
+        {controller.accountMode && (
           <Section title="الحساب" icon={Lock}>
-            <Field label="البريد الإلكتروني" icon={Mail} required error={controller.missing.email ? 'اكتب بريداً إلكترونياً صحيحاً' : undefined}>
-              <input type="email" name="email" value={formData.email || ''} onChange={handleFormDataChange} dir="ltr" autoComplete="off" />
+            <Field label="البريد الإلكتروني" icon={Mail} error={controller.missing.email ? 'اكتب بريداً إلكترونياً صحيحاً' : undefined}>
+              <input type="email" name="email" value={formData.email || ''} onChange={handleFormDataChange} dir="ltr" autoComplete="off" placeholder={memberToEdit ? `member${memberToEdit.id}@oeo.com` : 'member…@oeo.com'} />
             </Field>
-            <Field label="كلمة المرور" icon={Lock} required error={controller.missing.password ? 'ستة أحرف على الأقل' : undefined}>
-              <input type="password" name="password" value={formData.password || ''} onChange={handleFormDataChange} dir="ltr" autoComplete="new-password" />
+            <Field label="كلمة المرور" icon={Lock} error={controller.missing.password ? 'ستة أحرف على الأقل' : undefined}>
+              <input type="password" name="password" value={formData.password || ''} onChange={handleFormDataChange} dir="ltr" autoComplete="new-password" placeholder="*********" />
             </Field>
           </Section>
         )}
@@ -223,6 +213,26 @@ export const MobileMemberForm: React.FC<MobileMemberFormProps> = ({ controller }
           </Field>
           <Field label="رقم الهاتف" icon={Phone}>
             <input type="tel" name="phone" value={formData.phone || ''} onChange={handleFormDataChange} dir="ltr" />
+          </Field>
+          {/* What was «معلومات شخصية», here with the rest */}
+          <Field label="تاريخ الميلاد" icon={CalendarDays}>
+            <DateInput type="date" picker={false} name="birth_date" value={formData.birth_date || ''} onChange={handleFormDataChange} dir="ltr" />
+          </Field>
+          <Field label="مكان الميلاد" icon={MapPin}>
+            <input type="text" name="place_of_birth" value={formData.place_of_birth || ''} onChange={handleFormDataChange} />
+          </Field>
+          {!controller.accountMode && (
+            <Field label="البريد الإلكتروني" icon={Mail}>
+              <input type="email" name="email" value={formData.email || ''} onChange={handleFormDataChange} dir="ltr" />
+            </Field>
+          )}
+          {isPlayer && (
+            <Field label="رقم ثاني" icon={Phone}>
+              <input type="tel" name="emergency_contact_phone" value={formData.emergency_contact_phone || ''} onChange={handleFormDataChange} dir="ltr" />
+            </Field>
+          )}
+          <Field label="حساب مالي" icon={Landmark}>
+            <input type="text" name="bank_account_number" value={formData.bank_account_number || ''} onChange={handleFormDataChange} dir="ltr" />
           </Field>
         </Section>
 
@@ -277,7 +287,8 @@ export const MobileMemberForm: React.FC<MobileMemberFormProps> = ({ controller }
             </div>
           </div>}
 
-          <div className="mf-field">
+          {/* Active or not: when editing only (an added member is active) */}
+          {memberToEdit && <div className="mf-field">
             <span className="mf-label">الحالة<em> *</em></span>
             <div className="mf-segment status">
               {STATUS_OPTIONS.map(s => (
@@ -291,29 +302,7 @@ export const MobileMemberForm: React.FC<MobileMemberFormProps> = ({ controller }
                 </button>
               ))}
             </div>
-          </div>
-        </Section>
-
-        <Section title="معلومات شخصية" icon={HeartHandshake}>
-          <Field label="تاريخ الميلاد" icon={CalendarDays}>
-            <input type="date" name="birth_date" value={formData.birth_date || ''} onChange={handleFormDataChange} dir="ltr" />
-          </Field>
-          <Field label="مكان الميلاد" icon={MapPin}>
-            <input type="text" name="place_of_birth" value={formData.place_of_birth || ''} onChange={handleFormDataChange} />
-          </Field>
-          {!controller.accountMode && (
-            <Field label="البريد الإلكتروني" icon={Mail}>
-              <input type="email" name="email" value={formData.email || ''} onChange={handleFormDataChange} dir="ltr" />
-            </Field>
-          )}
-          {isPlayer && (
-            <Field label="رقم ثاني" icon={Phone}>
-              <input type="tel" name="emergency_contact_phone" value={formData.emergency_contact_phone || ''} onChange={handleFormDataChange} dir="ltr" />
-            </Field>
-          )}
-          <Field label="حساب مالي" icon={Landmark}>
-            <input type="text" name="bank_account_number" value={formData.bank_account_number || ''} onChange={handleFormDataChange} dir="ltr" />
-          </Field>
+          </div>}
         </Section>
 
         <Section title="المستندات والوثائق" icon={FileText}>

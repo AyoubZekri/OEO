@@ -108,8 +108,9 @@ const TrainingSessions: React.FC<{ personal?: boolean }> = ({ personal = false }
 
   return (
     <div className="training-sessions-container">
+      {/* The category filter and «إضافة حصة» stay on top while the sessions scroll */}
       {!personal && (
-      <div className="training-sessions-header">
+      <div className="training-sessions-header sticky-top">
         <div className="header-actions">
           <div className="modern-filter-group">
             <CustomDropdown<string>

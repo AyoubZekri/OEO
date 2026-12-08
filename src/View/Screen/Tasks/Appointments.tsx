@@ -44,7 +44,8 @@ export const Appointments: React.FC<{ tabs?: React.ReactNode }> = ({ tabs }) => 
 
   return (
     <div className="tk-page tk-scope">
-      <div className="tk-actions-row">
+      {/* The search, the filters and «موعد جديد» stay on top while the appointments scroll */}
+      <div className="tk-actions-row tsk-sticky">
         <TopbarSearch value={filters.query} onChange={v => setFilters({ ...filters, query: v })} placeholder="ابحث بالموعد أو المكلّف..." />
         {APPOINTMENT_FILTERS.map(f => (
           <CustomDropdown

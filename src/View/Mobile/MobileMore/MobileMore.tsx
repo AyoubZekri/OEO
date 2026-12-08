@@ -28,12 +28,34 @@ type IconType = React.ComponentType<{ size?: number }>;
 const IN_BOTTOM_NAV = new Set<string>(['/', Approutes.Members, Approutes.Finance]);
 const IN_PERSONAL_NAV = new Set<string>(['/', Approutes.MyTrainingSessions, Approutes.MyMatches, Approutes.MyAbsences]);
 
-const GROUPS: { title: string; names: string[] }[] = [
-  { title: 'فضائي الشخصي', names: ['MyTrainingSessions', 'MyTasks', 'MyMatches', 'MyTravels', 'MyAbsences', 'MyMeetings', 'MyMedical', 'MyDisciplinary', 'MyFeedback'] },
-  { title: 'الرياضي', names: ['Teams', 'Matches', 'Travels', 'TrainingSessions', 'AbsenceRequests', 'MyAbsencesPage', 'MedicalRecords', 'MyMedicalPage', 'Disciplinary', 'MyDisciplinaryPage'] },
-  { title: 'المالية', names: ['Finance', 'Contracts', 'Payments', 'Funds', 'Debts', 'Reports'] },
-  { title: 'الإدارة', names: ['Tasks', 'Feedback', 'Goals', 'Meetings', 'Decisions', 'Equipment', 'EquipmentOperations', 'Users', 'Roles'] },
-];
+
+/**
+ * The title over the sidebar's pages, by what they are (a dropdown: all its pages; one not here keeps its own name):
+ * pages next to each other with the same title are one group, so each title says what all its pages are
+ */
+const PAGE_GROUP: Record<string, string> = {
+  Roles: 'الإدارة العامة',
+  Goals: 'الإدارة العامة',
+  Tasks: 'الإدارة العامة',
+  Members: 'الإدارة العامة',
+  Teams: 'الإدارة العامة',
+  MeetingsGroup: 'الإدارة العامة',
+  AbsencesGroup: 'الإدارة العامة',
+  DisciplinaryGroup: 'الإدارة العامة',
+  MedicalGroup: 'النشاط الرياضي',
+  EquipmentGroup: 'النشاط الرياضي',
+  TrainingSessions: 'النشاط الرياضي',
+  Travels: 'النشاط الرياضي',
+  Matches: 'النشاط الرياضي',
+  Clubs: 'النشاط الرياضي',
+  Finance: 'المالية',
+  Contracts: 'المالية',
+  Payments: 'المالية',
+  Funds: 'المالية',
+  Debts: 'المالية',
+  Reports: 'المالية',
+  Feedback: 'آراء واقتراحات',
+};
 
 // Icon and colour of each page tile
 const PAGE_STYLE: Record<string, { icon: IconType; color: string }> = {
@@ -94,25 +116,30 @@ export const MobileMore: React.FC<MobileMoreProps> = ({ controller }) => {
   const [regulations, setRegulations] = useState(false);
 
   const personal = controller.space === 'personal';
-  // Same pages (and permissions) as the sidebar, dropdown children flattened
-  const pages: PageLink[] = controller.menuSections
-    .flatMap(section => section.items)
-    .flatMap(item => (item.subItems?.length
-      ? item.subItems.map(sub => ({ name: sub.name, label: t(sub.label, sub.label), route: sub.route }))
-      : item.route ? [{ name: item.name, label: t(item.label, item.label), route: item.route }] : []))
-    .filter(page => !(personal ? IN_PERSONAL_NAV : IN_BOTTOM_NAV).has(page.route));
-
+  const inNav = personal ? IN_PERSONAL_NAV : IN_BOTTOM_NAV;
   const q = query.trim();
-  const visible = q ? pages.filter(p => p.label.includes(q)) : pages;
-  const grouped = GROUPS
-    .map(g => ({
-      title: g.title,
-      // Listed in the order of the group definition, most used first
-      pages: visible.filter(p => g.names.includes(p.name)).sort((x, y) => g.names.indexOf(x.name) - g.names.indexOf(y.name)),
-    }))
-    .filter(g => g.pages.length > 0);
-  const others = visible.filter(p => !GROUPS.some(g => g.names.includes(p.name)));
-  if (others.length) grouped.push({ title: 'أخرى', pages: others });
+  // A page shown here: not in the bottom bar (it stays there only), and matching the search
+  const shown = (page: PageLink) => !inNav.has(page.route) && (!q || page.label.includes(q));
+
+  // The sidebar's pages (and permissions), in its order, under what they are (PAGE_GROUP)
+  const grouped: { title: string; pages: PageLink[] }[] = [];
+  const add = (title: string, page: PageLink) => {
+    const last = grouped[grouped.length - 1];
+    if (last && last.title === title) last.pages.push(page); else grouped.push({ title, pages: [page] });
+  };
+  controller.menuSections.flatMap(section => section.items).forEach(item => {
+    if (item.subItems?.length) {
+      const title = personal ? '' : PAGE_GROUP[item.name] || t(item.label, item.label);
+      item.subItems.forEach(sub => {
+        const page = { name: sub.name, label: t(sub.label, sub.label), route: sub.route };
+        if (shown(page)) add(title, page);
+      });
+    } else if (item.route) {
+      const page = { name: item.name, label: t(item.label, item.label), route: item.route };
+      // The personal space's pages: one list, no title
+      if (shown(page)) add(personal ? '' : PAGE_GROUP[item.name] || 'صفحات أخرى', page);
+    }
+  });
 
   const name = user?.name || t('topbar.user_name', 'المستخدم');
 
@@ -151,8 +178,8 @@ export const MobileMore: React.FC<MobileMoreProps> = ({ controller }) => {
       {grouped.length === 0 ? (
         <StateIcon />
       ) : grouped.map(group => (
-        <section key={group.title} className="mo-group">
-          <h2>{group.title}</h2>
+        <section key={`${group.title}-${group.pages[0].route}`} className="mo-group">
+          {group.title && <h2>{group.title}</h2>}
           {/* Personal space: one page per row */}
           <div className={`mo-grid ${personal ? 'rows' : ''}`}>
             {group.pages.map(page => {

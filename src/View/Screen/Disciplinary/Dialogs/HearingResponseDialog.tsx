@@ -4,6 +4,7 @@ import { type DisciplinaryModel } from '../disciplinary_data';
 import { X, Save, MessageSquare, AlertTriangle, ArrowRight, UserCheck, Clock } from 'lucide-react';
 import { DecisionFields } from './DecisionFields';
 import '../Disciplinary.css';
+import { DateInput } from '../../../shared/DateInput';
 
 interface HearingResponseDialogProps {
   isOpen: boolean;
@@ -82,7 +83,7 @@ export const HearingResponseDialog: React.FC<HearingResponseDialogProps> = ({
                 </div>
                 <div className="modern-form-group">
                   <label className="modern-form-label"><Clock size={14} /> توقيت اختتام الجلسة</label>
-                  <input
+                  <DateInput
                     className="modern-form-input"
                     type="time"
                     dir="ltr"

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { permissionsForPost, emptyPermissions, type AppPermissions } from './role_model';
+import { emptyPermissions, type AppPermissions } from './role_model';
 
 /** A member tapped in the role's window: their permissions are the ones shown and changed there */
 export interface FocusedMember {
@@ -43,9 +43,9 @@ export const useMemberPerms = (rolePerms: AppPermissions) => {
   const resetToRole = () => { if (focus) setChanges(c => ({ ...c, [focus.id]: null })); };
 
   /**
-   * A member tapped, the same when adding or editing a role. Their own (as saved) kept to their post's groups; else
-   * those of a member of the same post in the role (set here, or saved) — the same as theirs; else nothing on, only
-   * their post's groups shown. That is what they get once saved.
+   * A member tapped, the same when adding or editing a role. Their own (as saved); else those of a member of the same
+   * post in the role (set here, or saved) — the same as theirs; else nothing on. Every group is shown, whatever the post.
+   * That is what they get once saved.
    */
   const focusOn = (m: FocusedMember | null) => {
     setFocus(m);
@@ -54,11 +54,9 @@ export const useMemberPerms = (rolePerms: AppPermissions) => {
       if (m.id in c) return c;
       const samePost = (m.peers || []).filter(p => p.type === m.type);
       const fromPeer = samePost.map(p => (p.id in c ? c[p.id] : p.own)).find(Boolean) || null;
-      const kept = m.own
-        ? permissionsForPost(m.own, m.type, true)
-        : fromPeer ? JSON.parse(JSON.stringify(fromPeer)) as AppPermissions : JSON.parse(JSON.stringify(emptyPermissions)) as AppPermissions;
-      // Their own already only in their groups: nothing to change
-      if (m.own && JSON.stringify(kept) === JSON.stringify(m.own)) return c;
+      // Their own (saved): nothing to change
+      if (m.own) return c;
+      const kept = fromPeer ? JSON.parse(JSON.stringify(fromPeer)) as AppPermissions : JSON.parse(JSON.stringify(emptyPermissions)) as AppPermissions;
       return { ...c, [m.id]: kept };
     });
   };

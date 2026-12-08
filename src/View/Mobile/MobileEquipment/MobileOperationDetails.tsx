@@ -9,6 +9,7 @@ import {
 import '../MobileEvaluations/MobileEvaluations.css';
 import { StateIcon } from '../../widget/StateIcon';
 import { askConfirm } from '../../shared/appDialog';
+import { DateInput } from '../../shared/DateInput';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- operations come untyped from the API */
 
@@ -134,7 +135,7 @@ export const MobileOperationDetails: React.FC<MobileOperationDetailsProps> = ({
             <p><Package size={15} /> {returning.equipment?.name || 'عتاد'} <b>×{returning.quantity}</b></p>
             <label className="me-field">
               <span className="me-label"><Calendar size={14} /> تاريخ الإرجاع</span>
-              <input className="me-input" type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
+              <DateInput className="me-input" type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
             </label>
             <div className="me-field">
               <span className="me-label">حالة العتاد عند الإرجاع</span>

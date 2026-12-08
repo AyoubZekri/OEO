@@ -32,6 +32,7 @@ import './Payments.css';
 import { TopbarSearch } from '../../widget/TopbarSearch';
 import { confirmDelete } from '../../shared/confirmDelete';
 import { StateIcon } from '../../widget/StateIcon';
+import { DateInput } from '../../shared/DateInput';
 
 export const Payments: React.FC = () => {
   const { t } = useTranslation();
@@ -192,7 +193,8 @@ export const Payments: React.FC = () => {
 
   return (
     <div className="payments-container">
-      <div className="payments-header">
+      {/* Stays on top while the payments scroll */}
+      <div className="payments-header sticky-top">
 
 
         <div className="payments-actions">
@@ -534,19 +536,19 @@ export const Payments: React.FC = () => {
                   <div className="form-row">
                     <div className="form-group">
                       <label>تاريخ الشراء</label>
-                      <input type="date" className={`form-control ${formSubmitted && form.fieldErrors.date ? 'is-missing' : ''}`} value={paymentDate} onChange={e => setPaymentDate(e.target.value)} />
+                      <DateInput type="date" className={`form-control ${formSubmitted && form.fieldErrors.date ? 'is-missing' : ''}`} value={paymentDate} onChange={e => setPaymentDate(e.target.value)} />
                       {formSubmitted && form.fieldErrors.date && <span className="pay-field-error">{form.fieldErrors.date}</span>}
                     </div>
                     <div className="form-group">
                       <label>آخر أجل للدفع</label>
-                      <input type="date" className={`form-control ${formSubmitted && form.fieldErrors.due ? 'is-missing' : ''}`} value={form.dueDate} min={paymentDate} onChange={e => form.setDueDate(e.target.value)} />
+                      <DateInput type="date" className={`form-control ${formSubmitted && form.fieldErrors.due ? 'is-missing' : ''}`} value={form.dueDate} min={paymentDate} onChange={e => form.setDueDate(e.target.value)} />
                       {formSubmitted && form.fieldErrors.due && <span className="pay-field-error">{form.fieldErrors.due}</span>}
                     </div>
                   </div>
                 ) : (
                 <div className="form-group">
                   <label>{t('payments.form_payment_date', 'تاريخ الدفع')}</label>
-                  <input type="date" className={`form-control ${formSubmitted && form.fieldErrors.date ? 'is-missing' : ''}`} value={paymentDate} onChange={e => setPaymentDate(e.target.value)} />
+                  <DateInput type="date" className={`form-control ${formSubmitted && form.fieldErrors.date ? 'is-missing' : ''}`} value={paymentDate} onChange={e => setPaymentDate(e.target.value)} />
                   {formSubmitted && form.fieldErrors.date && <span className="pay-field-error">{form.fieldErrors.date}</span>}
                 </div>
                 )}

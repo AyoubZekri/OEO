@@ -16,6 +16,7 @@ import './Decisions.css';
 import { confirmDelete } from '../../shared/confirmDelete';
 import { StateIcon } from '../../widget/StateIcon';
 import { showSnackbar } from '../../../core/functions/Snacpar';
+import { postLabel } from '../../Mobile/MobileMembers/memberLabels';
 
 /** A click on a card opens its details, unless it was on one of its own buttons or fields */
 const fromControl = (e: React.MouseEvent) => Boolean((e.target as HTMLElement).closest('button, a, input, select, textarea, label, [role="menu"]'));
@@ -170,8 +171,8 @@ export const Decisions: React.FC = () => {
 
   return (
     <div className="visits-tab-container fade-in" style={{ fontFamily: 'var(--sans)' }}>
-      {/* Header Section: on the right (the page is right to left), the add button then the meeting filter */}
-      <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '30px' }}>
+      {/* Header Section: on the right (the page is right to left), the add button then the meeting filter; stays on top */}
+      <div className="sticky-top" style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '30px' }}>
         {can('decisions', 'add') && (
           <button
             className="add-eq-btn"
@@ -502,7 +503,7 @@ export const Decisions: React.FC = () => {
                               </div>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                                 <span style={{ fontSize: '0.9rem', fontWeight: isSelected ? '700' : '600', color: isSelected ? 'var(--accent)' : 'var(--text-h)' }}>{empName}</span>
-                                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{emp.type === 'player' ? 'لاعب' : emp.type === 'coach' ? 'مدرب' : emp.type === 'staff' ? 'إداري' : emp.type}</span>
+                                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{postLabel(emp.type)}</span>
                               </div>
                             </div>
                           );

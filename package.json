@@ -13,7 +13,8 @@
     "dev:phone": "vite --host --port 5173 --strictPort",
     "android:live": "npx cap sync android && npx cap run android --live-reload --host localhost --port 5173 --forwardPorts 5173:5173",
     "android:open": "npm run build && npx cap sync android && npx cap open android",
-    "android:apk": "npm run build && npx cap sync android && cd android && gradlew.bat assembleDebug"
+    "android:apk": "npm run build && npx cap sync android && cd android && .\\gradlew.bat assembleDebug",
+    "android:aab": "npm run build && npx cap sync android && cd android && .\\gradlew.bat bundleRelease"
   },
   "dependencies": {
     "@capacitor-community/speech-recognition": "^7.0.1",

@@ -531,3 +531,12 @@ body.dark-mode .sidebar-container {
 .equipment-header,
 .funds-actions,
 .clubs-header { justify-content: flex-start !important; }
+
+/* A page's top (its buttons, search and filters) stays while the page scrolls, as the home page's: on a computer at
+   the top (the layout's 20px padding covered), on a phone under the app bar. The page's background, no shadow */
+.sticky-top { position: sticky; top: 0; z-index: 20; margin-top: -20px !important; padding-top: 20px; padding-bottom: 12px; background: var(--bg); }
+.sticky-top-m { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 20; margin-inline: -20px; padding: 8px 20px 10px; background: var(--bg); }
+.sticky-top-m.stack { display: flex; flex-direction: column; gap: 12px; }
+/* Not the page's first block (something above it scrolls away): no pull over the layout's padding */
+.sticky-top.mid { margin-top: 0 !important; padding-top: 10px; }
+.sticky-top.stack { display: flex; flex-direction: column; gap: 14px; }

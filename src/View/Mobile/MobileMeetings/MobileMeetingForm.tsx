@@ -9,6 +9,7 @@ import { TYPE_LABELS } from '../MobileMembers/memberLabels';
 import { isoDay } from '../MobileTrainingSessions/sessionUtils';
 import { pointText } from './meetingUtils';
 import '../MobileEvaluations/MobileEvaluations.css';
+import { DateInput } from '../../shared/DateInput';
 
 // Phone add / edit page of a meeting; the fields live in the meetings controller (as on desktop)
 export const MobileMeetingForm: React.FC<{ c: ReturnType<typeof useMeetingsController> }> = ({ c }) => {
@@ -68,11 +69,11 @@ export const MobileMeetingForm: React.FC<{ c: ReturnType<typeof useMeetingsContr
         <div className="mmg-two">
           <label className="me-field">
             <span className="me-label"><Calendar size={14} /> التاريخ</span>
-            <input className={`me-input ${missing(errors.date)}`} type="date" dir="ltr" value={c.date} onChange={e => c.setDate(e.target.value)} />
+            <DateInput className={`me-input ${missing(errors.date)}`} type="date" dir="ltr" value={c.date} onChange={e => c.setDate(e.target.value)} />
           </label>
           <label className="me-field">
             <span className="me-label"><Clock size={14} /> الوقت</span>
-            <input className={`me-input ${missing(errors.time)}`} type="time" dir="ltr" value={c.time} onChange={e => c.setTime(e.target.value)} />
+            <DateInput className={`me-input ${missing(errors.time)}`} type="time" dir="ltr" value={c.time} onChange={e => c.setTime(e.target.value)} />
           </label>
         </div>
         <div className="mmg-chips-row">

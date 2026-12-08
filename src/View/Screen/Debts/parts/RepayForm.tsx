@@ -7,6 +7,7 @@ import { moneyText } from '../../../Mobile/MobileContracts/contractUtils';
 import type { DebtsController } from '../useDebtsController';
 import { PAYMENT_METHODS, todayIso, type Debt } from '../debtUtils';
 import { showSnackbar } from '../../../../core/functions/Snacpar';
+import { DateInput } from '../../../shared/DateInput';
 
 /** The message under a field left wrong */
 const FieldError: React.FC<{ text?: string | null }> = ({ text }) => (text ? <small className="tk-field-error"><AlertCircle size={13} />{text}</small> : null);
@@ -123,7 +124,7 @@ export const RepayForm: React.FC<{ c: DebtsController; debt: Debt; mobile: boole
 
         <label className="tk-field">
           <span className="tk-label"><CalendarDays size={14} />تاريخ التسديد</span>
-          <input className={`tk-input ${tried && dateError ? 'is-missing' : ''}`} type="date" value={paidOn} onChange={e => setPaidOn(e.target.value)} />
+          <DateInput className={`tk-input ${tried && dateError ? 'is-missing' : ''}`} type="date" value={paidOn} onChange={e => setPaidOn(e.target.value)} />
           <FieldError text={tried ? dateError : null} />
         </label>
 

@@ -13,6 +13,7 @@ import { DEPARTMENTS, DEPARTURE_REASONS, dayText, isSigned, money, type Departme
 import type { ClearanceController } from './useClearance';
 import { DeleteConfirm } from '../../shared/DeleteConfirm';
 import './Clearance.css';
+import { DateInput } from '../../shared/DateInput';
 
 const ICONS: Record<DepartmentId, React.ComponentType<{ size?: number }>> = {
   admin: ShieldCheck,
@@ -162,7 +163,7 @@ export const ClearanceBoard: React.FC<{
             <div className="clr-start-grid">
               <label className="clr-field">
                 <span>تاريخ المغادرة</span>
-                <input className="clr-input" type="date" dir="ltr" value={form.exit_date}
+                <DateInput className="clr-input" type="date" dir="ltr" value={form.exit_date}
                   onChange={e => setForm(f => ({ ...f, exit_date: e.target.value }))} />
               </label>
               <div className="clr-field">

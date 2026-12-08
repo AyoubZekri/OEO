@@ -9,6 +9,7 @@ import { Applink } from '../../../LinkApi';
 import type { Match } from '../../Screen/Matches/match_model';
 import '../MobileEvaluations/MobileEvaluations.css';
 import './MobileMatchForm.css';
+import { DateInput } from '../../shared/DateInput';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- lists come untyped from the API */
 
@@ -164,7 +165,7 @@ export const MobileMatchForm: React.FC<MobileMatchFormProps> = ({ match, onSave,
         <h3 className="mmf-title">الموعد والملعب</h3>
         <label className="me-field">
           <span className="me-label"><Calendar size={14} /> تاريخ المباراة</span>
-          <input className={`me-input ${missing(errors.date)}`} type="datetime-local" dir="ltr" value={form.match_date} onChange={e => set('match_date', e.target.value)} />
+          <DateInput className={`me-input ${missing(errors.date)}`} type="datetime-local" dir="ltr" value={form.match_date} onChange={e => set('match_date', e.target.value)} />
         </label>
         {err(errors.date)}
         <label className="me-field">
@@ -179,7 +180,7 @@ export const MobileMatchForm: React.FC<MobileMatchFormProps> = ({ match, onSave,
         <h3 className="mmf-title">التجمع</h3>
         <label className="me-field">
           <span className="me-label"><Clock size={14} /> موعد التجمع</span>
-          <input className="me-input" type="datetime-local" dir="ltr" value={form.gathering_time} onChange={e => set('gathering_time', e.target.value)} />
+          <DateInput className="me-input" type="datetime-local" dir="ltr" value={form.gathering_time} onChange={e => set('gathering_time', e.target.value)} />
         </label>
         <label className="me-field">
           <span className="me-label"><Flag size={14} /> مكان التجمع</span>

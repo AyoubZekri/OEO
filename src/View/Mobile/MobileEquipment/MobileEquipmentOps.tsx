@@ -61,6 +61,8 @@ export const MobileEquipmentOps: React.FC<MobileEquipmentOpsProps> = ({ c, can }
     <div className="meq-page">
       <MobileAppBar title="حركة العتاد" />
 
+      {/* The search and the tabs stay under the app bar while the operations scroll */}
+      <div className="sticky-top-m stack">
       <label className="meq-search">
         <Search size={17} />
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث باسم العضو أو رقم العملية..." />
@@ -71,6 +73,7 @@ export const MobileEquipmentOps: React.FC<MobileEquipmentOpsProps> = ({ c, can }
         {TABS.map(t => (
           <button key={t.value || 'all'} type="button" className={tab === t.value ? 'on' : ''} onClick={() => setTab(t.value)}>{t.label}</button>
         ))}
+      </div>
       </div>
 
       {c.isLoading && !c.operations.length ? (

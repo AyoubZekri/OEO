@@ -33,6 +33,8 @@ export interface Task {
   /** The event it was created for (an appointment's task), to open it: a birthday's is the member */
   event: { type: EventType; id: number } | null;
   assignee: TaskUser | null;
+  /** Every member it is given to (one task for all of them), the first one first */
+  assignees?: TaskUser[];
   created_by: string | null;
   /** The member opened it */
   seen: boolean;
@@ -60,6 +62,8 @@ export interface TaskTemplate {
   due_offset: number;
   status: 'active' | 'paused';
   assignee: TaskUser | null;
+  /** Every member it is given to (one task for all of them), the first one first */
+  assignees?: TaskUser[];
   created_by: string | null;
   tasks_count: number;
   created_at: string | null;

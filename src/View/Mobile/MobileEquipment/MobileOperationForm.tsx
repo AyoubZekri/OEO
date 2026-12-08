@@ -11,6 +11,7 @@ import { HANDOVER_CONDITIONS, availableOf, initials } from './equipmentUtils';
 import '../MobileEvaluations/MobileEvaluations.css';
 import { showSnackbar } from '../../../core/functions/Snacpar';
 import { SeasonPicker, currentSeason } from '../../Screen/Equipment/SeasonPicker';
+import { DateInput } from '../../shared/DateInput';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- operations come untyped from the API */
 
@@ -110,7 +111,7 @@ export const MobileOperationForm: React.FC<MobileOperationFormProps> = ({ c, ope
         {/* The date (with «اليوم»), then the season under it: each one the card's full width */}
         <label className="me-field">
           <span className="me-label"><Calendar size={14} /> تاريخ العملية</span>
-          <input className={`me-input ${tried && !date ? 'is-missing' : ''}`} type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
+          <DateInput className={`me-input ${tried && !date ? 'is-missing' : ''}`} type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
           {tried && !date && <p className="meq-form-error"><AlertCircle size={13} /> حدد التاريخ</p>}
         </label>
         <div className="meq-quick">

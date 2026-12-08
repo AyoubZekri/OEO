@@ -8,6 +8,7 @@ import type { EvaluationRecord } from '../../Screen/Members/Evaluation/evaluatio
 import type { MemberModel } from '../../Screen/Members/member_model';
 import './MobileEvaluations.css';
 import { confirmDelete } from '../../shared/confirmDelete';
+import { DateInput } from '../../shared/DateInput';
 
 interface MobileImprovementProgramProps {
   player: MemberModel;
@@ -154,7 +155,7 @@ export const MobileImprovementProgram: React.FC<MobileImprovementProgramProps> =
               dates.map(d => (
                 <label key={d.label} className="me-field">
                   <span className="me-label"><d.icon size={14} /> {d.label}</span>
-                  <input className="me-input" type="date" dir="ltr" value={d.value} onChange={e => d.set(e.target.value)} />
+                  <DateInput className="me-input" type="date" dir="ltr" value={d.value} onChange={e => d.set(e.target.value)} />
                 </label>
               ))
             ) : (

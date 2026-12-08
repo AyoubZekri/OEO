@@ -15,6 +15,7 @@ import type { AbsenceRecord } from '../../Screen/Absence/AbsenceRequestsControll
 import '../MobileEvaluations/MobileEvaluations.css';
 import './MobileTrackingRecord.css';
 import { StateIcon } from '../../widget/StateIcon';
+import { TYPE_LABELS } from './memberLabels';
 
 interface MobileTrackingRecordProps {
   member: MemberModel;
@@ -52,16 +53,6 @@ const TABS: { id: Tab; label: string; icon: React.ComponentType<{ size?: number 
   { id: 'absences', label: 'الغياب', icon: CalendarX },
 ];
 
-const TYPE_LABELS: Record<string, string> = {
-  player: 'لاعب',
-  coach: 'مدرب',
-  assistant_coach: 'مساعد مدرب',
-  goalkeeper_coach: 'مدرب حراس',
-  equipment_manager: 'مسؤول العتاد',
-  general_coordinator: 'المنسق العام',
-  supervisor: 'المشرف',
-  accountant: 'محاسب',
-};
 
 const DISCIPLINARY_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   'تنبيه': AlertTriangle,

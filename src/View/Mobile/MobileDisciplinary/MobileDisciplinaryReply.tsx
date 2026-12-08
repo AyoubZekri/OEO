@@ -6,6 +6,7 @@ import { DecisionView } from '../../Screen/Disciplinary/Dialogs/DecisionView';
 import { DecisionFields } from '../../Screen/Disciplinary/Dialogs/DecisionFields';
 import '../MobileEvaluations/MobileEvaluations.css';
 import './MobileDisciplinaryActions.css';
+import { DateInput } from '../../shared/DateInput';
 
 
 // Wording per action type, as in the three desktop response dialogs
@@ -121,7 +122,7 @@ export const MobileDisciplinaryReplyForm: React.FC<{
           </div>
           <label className="me-field">
             <span className="me-label">توقيت اختتام الجلسة</span>
-            <input className="me-input" type="time" dir="ltr" value={form.hearingEndTime || ''} onChange={e => set('hearingEndTime', e.target.value)} />
+            <DateInput className="me-input" type="time" dir="ltr" value={form.hearingEndTime || ''} onChange={e => set('hearingEndTime', e.target.value)} />
           </label>
         </section>
       )}

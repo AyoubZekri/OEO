@@ -29,7 +29,8 @@ export const Debts: React.FC = () => {
 
   return (
     <div className="tk-page tk-scope">
-      <div className="tk-actions-row">
+      {/* The search, the filter and the add stay on top while the debts scroll */}
+      <div className="tk-actions-row tsk-sticky">
         <TopbarSearch value={query} onChange={v => setQuery(v)} placeholder="ابحث بالدائن أو السبب" />
         <CustomDropdown
           options={STATUS_FILTERS.map(f => ({ value: f.value || 'all', label: f.label }))}

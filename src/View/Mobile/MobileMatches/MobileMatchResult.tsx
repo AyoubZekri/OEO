@@ -12,6 +12,7 @@ import { authHeaders, loadCalledUp, loadMatchEvents, nameOf } from './matchApi';
 import { opponentName } from './matchUtils';
 import { MatchStrip } from './MatchStrip';
 import '../MobileEvaluations/MobileEvaluations.css';
+import { DateInput } from '../../shared/DateInput';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- players and events come untyped from the API */
 
@@ -165,7 +166,7 @@ export const MobileMatchResult: React.FC<MobileMatchResultProps> = ({ match, onS
         {status === 'مؤجلة' ? (
           <label className="me-field">
             <span className="me-label"><CalendarClock size={14} /> التاريخ الجديد</span>
-            <input className="me-input" type="datetime-local" dir="ltr" value={newDate} onChange={e => setNewDate(e.target.value)} />
+            <DateInput className="me-input" type="datetime-local" dir="ltr" value={newDate} onChange={e => setNewDate(e.target.value)} />
           </label>
         ) : (
           <div className="me-field">

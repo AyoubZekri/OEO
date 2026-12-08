@@ -97,6 +97,8 @@ export const MobileMatches: React.FC<MobileMatchesProps> = ({ matches, isLoading
 
           </section>
 
+          {/* The search and «القادمة / المنتهية» stay under the app bar while the matches scroll */}
+          <div className="sticky-top-m stack">
           <label className="mmt-search">
             <Search size={17} />
             <input type="search" placeholder="ابحث باسم الخصم" value={query} onChange={e => setQuery(e.target.value)} />
@@ -109,6 +111,7 @@ export const MobileMatches: React.FC<MobileMatchesProps> = ({ matches, isLoading
             <button type="button" role="tab" aria-selected={tab === 'played'} className={tab === 'played' ? 'active' : ''} onClick={() => setTab('played')}>
               المنتهية <span>{played.length}</span>
             </button>
+          </div>
           </div>
 
           {list.length === 0 ? (

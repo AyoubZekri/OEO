@@ -1,20 +1,20 @@
 // Arabic labels of member types and player positions, shared by the phone pages
 
-// The posts from the most to the least important (the staff's dropdowns follow this order)
-export const TYPE_LABELS: Record<string, string> = {
+// The posts to choose: «لاعب», then the staff's four from the most to the least important (the dropdowns' order).
+// «coach» is the technical staff's key, so matches, contracts and reports keep it
+export const POSTS: Record<string, string> = {
   player: 'لاعب',
-  supervisor: 'المشرف',
-  general_coordinator: 'المنسق العام',
+  supervisor: 'مشرف',
   admin: 'إداري',
-  accountant: 'محاسب',
-  coach: 'مدرب',
-  assistant_coach: 'مساعد مدرب',
-  goalkeeper_coach: 'مدرب حراس',
-  physical_trainer: 'محضر بدني',
-  doctor: 'طبيب',
+  coach: 'طاقم فني',
   equipment_manager: 'مسؤول العتاد',
-  employee: 'موظف',
 };
+
+/** Every post's name (the same five) */
+export const TYPE_LABELS: Record<string, string> = POSTS;
+
+/** A post's name (one unknown: as it is) */
+export const postLabel = (type: string | null | undefined): string => (type ? TYPE_LABELS[type] || type : '');
 
 export const POSITION_LABELS: Record<string, string> = {
   GK: 'حارس مرمى',

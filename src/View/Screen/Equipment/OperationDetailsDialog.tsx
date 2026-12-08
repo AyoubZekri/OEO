@@ -4,6 +4,7 @@ import { X, RefreshCw, Package, ChevronDown } from 'lucide-react';
 import './EquipmentOperations.css';
 import { useAuth } from '../../../core/context/AuthContext';
 import { StateIcon } from '../../widget/StateIcon';
+import { DateInput } from '../../shared/DateInput';
 
 interface OperationDetailsDialogProps {
   isOpen: boolean;
@@ -162,7 +163,7 @@ export const OperationDetailsDialog: React.FC<OperationDetailsDialogProps> = ({
             <div className="glass-dialog-body">
               <div className="glass-input-group">
                 <label>تاريخ الإرجاع</label>
-                <input
+                <DateInput
                   type="date"
                   className="glass-input"
                   value={returnDate}

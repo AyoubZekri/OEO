@@ -41,7 +41,7 @@ export const MobileTaskFilters: React.FC<{
   );
 
   return (
-    <div className="tk-toolbar">
+    <div className="tk-toolbar tsk-sticky-m">
       <label className="tk-search">
         <Search size={17} />
         <input type="search" value={value.query} onChange={e => set({ query: e.target.value })} placeholder="بحث بالمهمة، المكلّف أو التاريخ..." />

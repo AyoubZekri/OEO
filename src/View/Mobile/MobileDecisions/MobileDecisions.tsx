@@ -63,7 +63,9 @@ export const MobileDecisions: React.FC<MobileDecisionsProps> = ({
       ) : (
         <>
           {/* Meeting filter (searchable, any number of meetings) */}
+          {/* It stays under the app bar while the decisions scroll */}
           {meetings.length > 0 && (
+            <div className="sticky-top-m">
             <MobileSelect
               label="تصفية حسب الاجتماع"
               icon={Calendar}
@@ -79,6 +81,7 @@ export const MobileDecisions: React.FC<MobileDecisionsProps> = ({
                 </button>
               )}
             />
+            </div>
           )}
 
           {list.length === 0 ? (

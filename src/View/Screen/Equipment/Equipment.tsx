@@ -62,8 +62,8 @@ export const Equipment: React.FC = () => {
 
   return (
     <div className="equipment-page-wrapper">
-      {/* Header Section */}
-      <div className="equipment-header" style={{ justifyContent: 'flex-end' }}>
+      {/* Header Section: stays on top while the equipment scrolls */}
+      <div className="equipment-header sticky-top" style={{ justifyContent: 'flex-end' }}>
         {hasAccess(permissions.equipment.add) && (
           <button className="add-eq-btn" onClick={openAddDialog}>
             <Plus size={20} />

@@ -14,6 +14,7 @@ import '../Debts/Debts.css';
 import './Funds.css';
 import { showSnackbar } from '../../../core/functions/Snacpar';
 import { StateIcon } from '../../widget/StateIcon';
+import { DateInput } from '../../shared/DateInput';
 
 export const Funds: React.FC = () => {
   const { t } = useTranslation();
@@ -176,7 +177,8 @@ export const Funds: React.FC = () => {
 
   return (
     <div className="funds-container">
-      <div className="funds-header">
+      {/* Stays on top while the funds scroll */}
+      <div className="funds-header sticky-top">
 
         <div className="funds-actions">
           {hasAccess(permissions.funds.add) && (
@@ -344,7 +346,7 @@ export const Funds: React.FC = () => {
                   </div>
                   <div className="form-group" style={{ flex: 1 }}>
                     <label>{t('funds.form_date', 'التاريخ')}</label>
-                    <input type="date" className={`form-control ${opTried && opErrors.date ? 'is-missing' : ''}`} value={opFormData.date} onChange={e => setOpFormData({...opFormData, date: e.target.value})} />
+                    <DateInput type="date" className={`form-control ${opTried && opErrors.date ? 'is-missing' : ''}`} value={opFormData.date} onChange={e => setOpFormData({...opFormData, date: e.target.value})} />
                     {opTried && opErrors.date && <span className="fund-field-error">حدد التاريخ</span>}
                   </div>
                 </div>

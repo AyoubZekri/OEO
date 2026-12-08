@@ -15,6 +15,7 @@ import { moneyText } from '../MobileContracts/contractUtils';
 import { KINDS, initials } from './paymentUtils';
 import { TransferableDialog } from '../../Screen/Payments/TransferableDialog';
 import '../MobileEvaluations/MobileEvaluations.css';
+import { DateInput } from '../../shared/DateInput';
 
 // Natures whose amount the form fills from the member's contract
 const AUTO_AMOUNT = ['راتب شهري', 'رقم دفعة', 'تسجيل أهداف', 'منحة مقابلات', 'مصاريف التنقل'];
@@ -302,7 +303,7 @@ export const MobilePaymentForm: React.FC<MobilePaymentFormProps> = ({ c, form: f
 
         <label className="me-field">
           <span className="me-label"><Calendar size={14} /> {f.creditMode ? 'تاريخ الشراء' : 'تاريخ الدفع'}</span>
-          <input className="me-input" type="date" dir="ltr" value={f.paymentDate} onChange={e => f.setPaymentDate(e.target.value)} />
+          <DateInput className="me-input" type="date" dir="ltr" value={f.paymentDate} onChange={e => f.setPaymentDate(e.target.value)} />
         </label>
         <div className="mpy-quick">
           {([['اليوم', 0], ['أمس', -1]] as const).map(([l, d]) => (
@@ -314,7 +315,7 @@ export const MobilePaymentForm: React.FC<MobilePaymentFormProps> = ({ c, form: f
         {f.creditMode && (
           <label className="me-field">
             <span className="me-label"><CalendarDays size={14} /> آخر أجل للدفع</span>
-            <input className="me-input" type="date" dir="ltr" value={f.dueDate} min={f.paymentDate} onChange={e => f.setDueDate(e.target.value)} />
+            <DateInput className="me-input" type="date" dir="ltr" value={f.dueDate} min={f.paymentDate} onChange={e => f.setDueDate(e.target.value)} />
           </label>
         )}
         {f.creditMode && show(errors.due)}

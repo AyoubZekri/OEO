@@ -85,6 +85,8 @@ export const MobileMembers: React.FC<MobileMembersProps> = ({ controller, canAdd
     <div className="mm-page">
       <MobileAppBar title="الأعضاء" />
 
+      {/* The search and the categories stay under the app bar while the members scroll */}
+      <div className="sticky-top-m stack">
       <label className="mm-search">
         <Search size={18} />
         <input
@@ -99,6 +101,7 @@ export const MobileMembers: React.FC<MobileMembersProps> = ({ controller, canAdd
       <div className="mm-kinds" role="group" aria-label="الفئات">
         {kindButton('staff', 'الطاقم', Briefcase)}
         {kindButton('players', 'اللاعبين', Users)}
+      </div>
       </div>
 
       {controller.isLoading ? (

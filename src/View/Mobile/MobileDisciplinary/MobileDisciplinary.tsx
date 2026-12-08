@@ -151,7 +151,8 @@ export const MobileDisciplinary: React.FC<MobileDisciplinaryProps> = ({ controll
     <div className="md-page">
       <MobileAppBar title={title || 'الإجراءات التأديبية'} />
 
-      {/* Search + filter button */}
+      {/* Search + filter button, and the filters on: they stay under the app bar while the actions scroll */}
+      <div className="sticky-top-m stack">
       <div className="md-toolbar">
         <label className="md-search">
           <Search size={17} />
@@ -188,6 +189,7 @@ export const MobileDisciplinary: React.FC<MobileDisciplinaryProps> = ({ controll
           )}
         </div>
       )}
+      </div>
 
       {controller.isLoading ? (
         <MobileLoader text="جاري تحميل الإجراءات..." />

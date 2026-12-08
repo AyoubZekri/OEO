@@ -37,7 +37,8 @@ export const MobileTravels: React.FC<{ c: TravelsController }> = ({ c }) => {
         </div>
       </section>
 
-      <div className="tk-toolbar">
+      {/* The search and the filters stay under the app bar while the trips scroll */}
+      <div className="tk-toolbar tsk-sticky-m">
         <label className="tk-search">
           <Search size={17} />
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث بالوجهة أو المباراة" />

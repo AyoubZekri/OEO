@@ -7,6 +7,7 @@ import type { TravelsController } from '../useTravelsController';
 import { SCHEDULE, type Travel, type TravelMatch } from '../travelUtils';
 import { MemberMultiPicker } from './MemberMultiPicker';
 import { showSnackbar } from '../../../../core/functions/Snacpar';
+import { DateInput } from '../../../shared/DateInput';
 
 /** A block of the form: its title, then its fields */
 const Section: React.FC<{ icon: typeof Clock; title: string; children: React.ReactNode }> = ({ icon: Icon, title, children }) => (
@@ -180,12 +181,12 @@ export const TravelForm: React.FC<{ c: TravelsController; travel: Travel | null;
           <div className="tk-grid-2">
             <label className="tk-field">
               <span className="tk-label">موعد الانطلاق</span>
-              <input className={`tk-input ${missing('departure')}`} type="datetime-local" value={departureTime} onChange={e => setDepartureTime(e.target.value)} />
+              <DateInput className={`tk-input ${missing('departure')}`} type="datetime-local" value={departureTime} onChange={e => setDepartureTime(e.target.value)} />
               <FieldError text={err('departure')} />
             </label>
             <label className="tk-field">
               <span className="tk-label">موعد العودة</span>
-              <input className={`tk-input ${missing('return')}`} type="datetime-local" value={returnTime} onChange={e => setReturnTime(e.target.value)} />
+              <DateInput className={`tk-input ${missing('return')}`} type="datetime-local" value={returnTime} onChange={e => setReturnTime(e.target.value)} />
               <FieldError text={err('return')} />
             </label>
           </div>
@@ -224,7 +225,7 @@ export const TravelForm: React.FC<{ c: TravelsController; travel: Travel | null;
             {SCHEDULE.map(s => (
               <label key={s.key} className="tk-field">
                 <span className="tk-label">{s.label}</span>
-                <input className="tk-input" type="time" value={schedule[s.key as string]} onChange={e => setSchedule(x => ({ ...x, [s.key]: e.target.value }))} />
+                <DateInput className="tk-input" type="time" value={schedule[s.key as string]} onChange={e => setSchedule(x => ({ ...x, [s.key]: e.target.value }))} />
               </label>
             ))}
           </div>

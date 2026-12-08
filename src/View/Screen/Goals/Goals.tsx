@@ -25,7 +25,8 @@ export const Goals: React.FC = () => {
 
   return (
     <div className="tk-page tk-scope">
-      <div className="tk-actions-row">
+      {/* The search and «هدف جديد» stay on top while the goals scroll */}
+      <div className="tk-actions-row tsk-sticky">
         <TopbarSearch value={query} onChange={v => setQuery(v)} placeholder="ابحث بالهدف أو المكلّف" />
         {c.can('add') && <button type="button" className="btn-primary" onClick={() => c.openForm()}><Plus size={18} />هدف جديد</button>}
       </div>

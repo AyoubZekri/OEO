@@ -2,11 +2,11 @@ import React from 'react';
 import { Briefcase } from 'lucide-react';
 import { CustomDropdown } from '../../../widget/CustomDropdown';
 import { MobileSelect } from '../../../Mobile/widgets/MobileSelect';
-import { TYPE_LABELS } from '../../../Mobile/MobileMembers/memberLabels';
+import { POSTS } from '../../../Mobile/MobileMembers/memberLabels';
 import './UserDialog.css';
 
 /** The staff's posts: every type but «لاعب» (the same as the member form's) */
-const STAFF_POSTS = Object.entries(TYPE_LABELS).filter(([v]) => v !== 'player').map(([value, label]) => ({ value, label }));
+const STAFF_POSTS = Object.entries(POSTS).filter(([v]) => v !== 'player').map(([value, label]) => ({ value, label }));
 
 /**
  * A user's post: the staff's only (the players stay on the members page). The app's dropdown: a list on a computer,

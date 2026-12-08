@@ -1,3 +1,4 @@
+import { postLabel } from '../../Mobile/MobileMembers/memberLabels';
 export class ContractModel {
   id: string;
   individuals_id: string;
@@ -28,12 +29,7 @@ export class ContractModel {
       this.beneficiary = `${data.individual.first_name || ''} ${data.individual.last_name || ''}`.trim();
       
       // Determine contract type from individual type
-      if (data.individual.type === 'player') this.contractType = 'لاعب';
-      else if (data.individual.type === 'coach') this.contractType = 'مدرب';
-      else if (data.individual.type === 'assistant_coach') this.contractType = 'مساعد مدرب';
-      else if (data.individual.type === 'goalkeeper_coach') this.contractType = 'مدرب حراس';
-      else if (data.individual.type === 'equipment_manager') this.contractType = 'مسؤول العتاد';
-      else this.contractType = 'موظف / إداري / طبيب';
+      this.contractType = postLabel(data.individual.type) || 'عضو';
     } else {
       this.beneficiary = 'مستفيد غير معروف';
       this.contractType = 'غير محدد';

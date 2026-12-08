@@ -12,6 +12,7 @@ import {
   type AbsenceKind,
 } from './useMemberRecord';
 import './TrackingRecordDialog.css';
+import { TYPE_LABELS } from '../../Mobile/MobileMembers/memberLabels';
 
 interface TrackingRecordDialogProps {
   member: MemberModel;
@@ -43,20 +44,6 @@ interface ContractRow {
   start_date?: string;
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  player: 'لاعب',
-  coach: 'مدرب',
-  assistant_coach: 'مساعد مدرب',
-  goalkeeper_coach: 'مدرب حراس',
-  physical_trainer: 'محضر بدني',
-  equipment_manager: 'مسؤول العتاد',
-  general_coordinator: 'المنسق العام',
-  supervisor: 'المشرف',
-  accountant: 'محاسب',
-  employee: 'موظف',
-  admin: 'إداري',
-  doctor: 'طبيب',
-};
 
 const DISCIPLINARY_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   'تنبيه': AlertTriangle,

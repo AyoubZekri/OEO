@@ -132,14 +132,14 @@
 }
 @keyframes df-in { from { opacity: 0; transform: translateY(-4px); } }
 .df-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-.df-grid input[type="date"] { max-width: 260px; }
+.df-grid .di { max-width: 260px; }
 .df-preview { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--dv) 35%, transparent); }
 .df-preview-label { font-size: .72rem; font-weight: 700; color: var(--text-muted); }
 
 /* Phone: the kinds one under the other */
 .df.mobile .df-kinds { grid-template-columns: 1fr; gap: 8px; }
 .df.mobile .df-sanction { padding: 12px; }
-.df.mobile .df-grid input[type="date"] { max-width: none; }
+.df.mobile .df-grid .di { max-width: none; }
 @media (max-width: 640px) {
   .df-kinds { grid-template-columns: 1fr; }
   .dv-hero { flex-wrap: wrap; }

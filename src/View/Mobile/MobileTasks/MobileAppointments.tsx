@@ -39,7 +39,8 @@ export const MobileAppointments: React.FC<{ c: TasksAdmin; tabs?: React.ReactNod
 
       {tabs}
 
-      <div className="tk-toolbar">
+      {/* The search and the filters stay under the app bar while the appointments scroll */}
+      <div className="tk-toolbar tsk-sticky-m">
         <label className="tk-search">
           <Search size={17} />
           <input type="search" value={filters.query} onChange={e => setFilters({ ...filters, query: e.target.value })} placeholder="ابحث بالموعد أو المكلّف..." />

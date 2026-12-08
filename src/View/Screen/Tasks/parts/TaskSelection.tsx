@@ -9,6 +9,7 @@ const WORDS = {
   tasks: { bar: 'تحديد المهام', one: 'المهمة المحددة', many: 'المهام المحددة' },
   appointments: { bar: 'تحديد المواعيد', one: 'الموعد المحدد', many: 'المواعيد المحددة' },
   sections: { bar: 'تحديد الأقسام', one: 'القسم المحدد', many: 'الأقسام المحددة' },
+  roles: { bar: 'تحديد الأدوار', one: 'الدور المحدد', many: 'الأدوار المحددة' },
 };
 
 /** The bar while selecting: cancel, how many, select all shown, edit (one selected only), delete (asked first) */

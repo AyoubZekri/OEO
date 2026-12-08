@@ -1,0 +1,14 @@
+/* Our date / time field: the typed text (left to right, year first) and the calendar button at its end */
+.di { position: relative; display: block; width: 100%; min-width: 0; }
+.di > input[type='text'] { width: 100%; box-sizing: border-box; text-align: left; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+/* Room for the calendar button (none when it has no button) */
+.di:not(.di-plain) > input[type='text'] { padding-inline-end: 40px; }
+/* The French hint, quiet */
+.di > input[type='text']::placeholder { color: var(--text-muted, #9ca3af); opacity: .8; letter-spacing: .04em; }
+.di-bad > input[type='text'] { border-color: #F59E0B !important; }
+/* The button sits at the field's right end (the text runs left to right) */
+.di-btn { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 8px; background: transparent; color: var(--text-muted, #6b7280); cursor: pointer; }
+.di-btn:hover:not(:disabled) { background: var(--accent-bg, rgba(249, 115, 22, .1)); color: var(--accent, #f97316); }
+.di-btn:disabled { cursor: default; opacity: .5; }
+/* The browser's own field: only its picker is used (under the button) */
+.di-native { position: absolute; right: 8px; bottom: 0; width: 30px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }

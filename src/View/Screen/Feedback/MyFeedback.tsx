@@ -53,7 +53,7 @@ export const MyFeedback: React.FC = () => {
         <MobileAppBar title="آراء واقتراحات" />
 
         {c.items.length > 0 && (
-          <div className="tk-toolbar">
+          <div className="tk-toolbar tsk-sticky-m">
             <MobileSelect
               label="النوع"
               icon={Layers}
@@ -84,7 +84,8 @@ export const MyFeedback: React.FC = () => {
 
   return (
     <div className="tk-page tk-scope">
-      <div className="tk-actions-row">
+      {/* The filter and «رأي جديد» stay on top while the opinions scroll */}
+      <div className="tk-actions-row tsk-sticky">
         <CustomDropdown options={TYPE_OPTIONS} value={type || 'all'} onChange={v => setType(v === 'all' ? '' : v as FeedbackType)} />
         <button type="button" className="btn-primary" onClick={c.openForm}><Plus size={18} />رأي جديد</button>
       </div>

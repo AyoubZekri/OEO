@@ -7,6 +7,7 @@ import defaultAvatar from '../../../assets/AVETER.png';
 import type { MemberModel } from '../../Screen/Members/member_model';
 import './MobileEvaluationForm.css';
 import { useBackCloses } from '../widgets/useBackCloses';
+import { DateInput } from '../../shared/DateInput';
 
 interface EvaluationScores {
   discipline: number;
@@ -183,7 +184,7 @@ export const MobileEvaluationForm: React.FC<MobileEvaluationFormProps> = ({ play
           {period === 'شهري' && (
             <label className="ev-field">
               <span className="ev-label">الشهر المعني</span>
-              <input
+              <DateInput
                 className="ev-input"
                 type="month"
                 dir="ltr"

@@ -7,6 +7,7 @@ import { CustomDropdown } from '../../widget/CustomDropdown';
 import { MemberSelect } from '../../widget/MemberSelect';
 import { MemberModel } from '../Members/member_model';
 import './Disciplinary.css'; // Use the new modern styles
+import { DateInput } from '../../shared/DateInput';
 
 interface DisciplinaryDialogProps {
   isOpen: boolean;
@@ -126,7 +127,7 @@ export const DisciplinaryDialog: React.FC<DisciplinaryDialogProps> = ({
               <label>
                 <Calendar size={16} /> تاريخ الحدث
               </label>
-              <input
+              <DateInput
                 type="date"
                 value={(formData.incidentDate || '').split(/[ T]/)[0]}
                 onChange={(e) => { setFormData({ ...formData, incidentDate: e.target.value }); setMissing(m => ({ ...m, date: false })); }}
@@ -136,7 +137,7 @@ export const DisciplinaryDialog: React.FC<DisciplinaryDialogProps> = ({
             </div>
             <div className="modern-form-group">
               <label><Clock size={16} /> الساعة</label>
-              <input
+              <DateInput
                 type="time"
                 dir="ltr"
                 value={formData.incidentTime || ''}
@@ -206,7 +207,7 @@ export const DisciplinaryDialog: React.FC<DisciplinaryDialogProps> = ({
               <div className={formData.actionType === 'استدعاء جلسة' ? 'dd-date-time' : ''}>
                 <div className="modern-form-group">
                   <label>{formData.actionType === 'طلب توضيح' ? 'أجل الرد' : 'موعد الجلسة'}</label>
-                  <input
+                  <DateInput
                     type="date"
                     value={(formData.deadlineOrHearingDate || '').split(/[ T]/)[0]}
                     onChange={e => setFormData({ ...formData, deadlineOrHearingDate: e.target.value })}
@@ -216,7 +217,7 @@ export const DisciplinaryDialog: React.FC<DisciplinaryDialogProps> = ({
                 {formData.actionType === 'استدعاء جلسة' && (
                   <div className="modern-form-group">
                     <label><Clock size={16} /> ساعة الجلسة</label>
-                    <input
+                    <DateInput
                       type="time"
                       dir="ltr"
                       value={formData.hearingTime || ''}

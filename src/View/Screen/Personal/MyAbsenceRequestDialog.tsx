@@ -5,6 +5,7 @@ import { errorText, type MyAbsenceRequest } from './useMyAbsences';
 import { REQUEST_KINDS, ANNOUNCE_EVENTS, MAX_DOC, todayIso, requestError, requestErrorField, type RequestField } from './absenceRequestForm';
 import { showSnackbar } from '../../../core/functions/Snacpar';
 import '../Absence/Absence.css';
+import { DateInput } from '../../shared/DateInput';
 
 type Kind = MyAbsenceRequest['kind'];
 
@@ -104,13 +105,13 @@ export const MyAbsenceRequestDialog: React.FC<{ onSubmit: (data: MyAbsenceReques
           <div className={`ab-row ${kind !== 'absence' ? 'two' : ''}`}>
             <label className="ab-field">
               <span><Calendar size={15} /> {kind === 'leave' ? 'من' : 'التاريخ'}</span>
-              <input type="date" dir="ltr" className={errorOf('from') ? 'is-missing' : ''} value={from} min={todayIso()} onChange={e => { setFrom(e.target.value); setError(null); }} />
+              <DateInput type="date" dir="ltr" className={errorOf('from') ? 'is-missing' : ''} value={from} min={todayIso()} onChange={e => { setFrom(e.target.value); setError(null); }} />
               {errorOf('from') && <p className="ab-field-error"><AlertCircle size={13} /> {errorOf('from')}</p>}
             </label>
             {kind === 'leave' && (
               <label className="ab-field">
                 <span><Calendar size={15} /> إلى</span>
-                <input type="date" dir="ltr" className={errorOf('to') ? 'is-missing' : ''} value={to} min={from || todayIso()} onChange={e => { setTo(e.target.value); setError(null); }} />
+                <DateInput type="date" dir="ltr" className={errorOf('to') ? 'is-missing' : ''} value={to} min={from || todayIso()} onChange={e => { setTo(e.target.value); setError(null); }} />
                 {errorOf('to') && <p className="ab-field-error"><AlertCircle size={13} /> {errorOf('to')}</p>}
               </label>
             )}

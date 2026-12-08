@@ -65,7 +65,7 @@ export const MobileHomeTaskCard: React.FC<{ task: Task; onOpen: (t: Task) => voi
   const newMessages = !onChat && t.unread > 0;
   return (
     <article
-      className={`tsk-hcard kind-${t.kind} ${urgent ? 'live' : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''}`}
+      className={`tsk-hcard kind-${t.kind} ${isOpen(t) ? '' : 'done'} ${urgent ? 'live' : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''}`}
       role="button"
       tabIndex={0}
       {...(select ? select.rowProps(t, open) : { onClick: open })}

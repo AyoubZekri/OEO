@@ -12,6 +12,7 @@ import { MobileContracts } from '../../Mobile/MobileContracts/MobileContracts';
 import './Contracts.css';
 import { TopbarSearch } from '../../widget/TopbarSearch';
 import { StateIcon } from '../../widget/StateIcon';
+import { postLabel } from '../../Mobile/MobileMembers/memberLabels';
 
 export const Contracts: React.FC = () => {
   const { t } = useTranslation();
@@ -68,7 +69,8 @@ export const Contracts: React.FC = () => {
 
   return (
     <div className="contracts-container">
-      <div className="contracts-header">
+      {/* Stays on top while the contracts scroll */}
+      <div className="contracts-header sticky-top">
 
 
         <div className="contracts-actions">
@@ -190,7 +192,7 @@ export const Contracts: React.FC = () => {
                       placeholder=""
                       options={individuals.map(ind => ({
                         value: String(ind.id),
-                        label: `${ind.first_name} ${ind.last_name} (${ind.type === 'player' ? 'لاعب' : ind.type === 'coach' ? 'مدرب' : ind.type === 'assistant_coach' ? 'مساعد مدرب' : ind.type === 'goalkeeper_coach' ? 'مدرب حراس' : ind.type === 'equipment_manager' ? 'مسؤول العتاد' : 'إداري'})`
+                        label: `${ind.first_name} ${ind.last_name} (${postLabel(ind.type) || 'عضو'})`
                       }))}
                       onChange={(val) => setFormDataValue('individuals_id', val)}
                     />

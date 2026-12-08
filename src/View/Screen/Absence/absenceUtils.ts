@@ -1,6 +1,7 @@
 import { UserX, Clock, LogOut, Plane, Dumbbell, Trophy, Briefcase, CircleHelp, Bus } from 'lucide-react';
 import type { AbsenceRecord } from './AbsenceRequestsController';
 import { absenceKind } from '../Members/useMemberRecord';
+import { TYPE_LABELS } from '../../Mobile/MobileMembers/memberLabels';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- members come untyped from the API */
 
@@ -113,20 +114,7 @@ export const STATUS_FILTERS = [
 
 export const dateOf = (a: AbsenceRecord) => a.event_date || a.session_date || '';
 
-export const MEMBER_ROLES: Record<string, string> = {
-  player: 'لاعب',
-  coach: 'مدرب',
-  assistant_coach: 'مساعد مدرب',
-  goalkeeper_coach: 'مدرب حراس',
-  physical_trainer: 'محضر بدني',
-  equipment_manager: 'مسؤول العتاد',
-  general_coordinator: 'المنسق العام',
-  supervisor: 'المشرف',
-  accountant: 'محاسب',
-  employee: 'موظف/إداري',
-  admin: 'إداري',
-  doctor: 'طبيب',
-};
+export const MEMBER_ROLES: Record<string, string> = { ...TYPE_LABELS };
 
 export const memberName = (m: any) => `${m?.first_name || ''} ${m?.last_name || ''}`.trim() || 'عضو';
 export const memberRole = (m: any) => MEMBER_ROLES[m?.type] || m?.type || 'لاعب';

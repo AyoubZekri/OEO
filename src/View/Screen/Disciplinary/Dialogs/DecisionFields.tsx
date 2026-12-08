@@ -4,6 +4,7 @@ import type { DisciplinaryModel } from '../disciplinary_data';
 import { DECISION_KINDS, DECISION_LOOK, decisionKindOf, decisionPatch, type DecisionKind } from '../decision';
 import { DECISION_ICONS } from './decisionIcons';
 import './DecisionDesign.css';
+import { DateInput } from '../../../shared/DateInput';
 
 type DecisionValues = Pick<DisciplinaryModel, 'admin_notes' | 'decision_outcome' | 'decision_reasons' | 'effective_date'>;
 
@@ -93,7 +94,7 @@ export const DecisionFields: React.FC<{
             </label>
             <label className="df-field">
               <span className="df-label"><Calendar size={15} /> تاريخ سريان القرار</span>
-              <input
+              <DateInput
                 type="date"
                 dir="ltr"
                 className={input}

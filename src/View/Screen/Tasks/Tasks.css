@@ -1339,3 +1339,83 @@ body.dark-mode .tsk-chat-day span, body.dark-mode .tsk-chat-empty > span { backg
 }
 .tsk-d-block > .tsk-d-pair + .tsk-d-pair { border-top: 1px solid var(--tk-border); }
 .tsk-d-cell-icon.alert { background: rgba(249, 115, 22, 0.12); color: #ea580c; }
+
+/* The home page: its buttons and filters stay on top while the tasks scroll (computer: the top of the page; phone:
+   under the fixed app bar) */
+.tk-actions-row.tsk-sticky { position: sticky; top: 0; z-index: 20; margin-top: -20px; padding: 20px 0 12px; background: var(--bg); }
+.tk-toolbar.tsk-sticky-m, .rsec-mrow.tsk-sticky-m { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 20; margin-inline: -20px; padding: 8px 20px 10px; background: var(--bg); }
+
+/* A finished task (done or cancelled): grey, whatever its kind's colour — on the computer's table and the phone's rows */
+.tk-table tbody tr.tk-row.done td,
+.tk-table tbody tr.tk-row.done[class*='tsk-tint-'] td { background: #E5E7EB; }
+.tk-table tbody tr.tk-row.done:hover td { background: #D1D5DB; }
+.tsk-mrow.done, .tsk-mrow.done[class*='tsk-tint-'] { background: #E5E7EB; }
+body.dark-mode .tk-table tbody tr.tk-row.done td, body.dark-mode .tsk-mrow.done { background: rgba(148, 163, 184, 0.22); }
+body.dark-mode .tk-table tbody tr.tk-row.done:hover td { background: rgba(148, 163, 184, 0.3); }
+
+/* Adding a task: its kind, then its nature, one dialog each (big cards), then its other fields */
+.tk-scope .tsk-step { display: flex; flex-direction: column; gap: 14px; }
+.tk-scope .tsk-step-q { margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--text-h); }
+.tk-scope .tsk-step-list { display: flex; flex-direction: column; gap: 10px; }
+.tk-scope .tsk-step-opt { --k: #3b82f6; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text-h); font: inherit; text-align: start; cursor: pointer; transition: border-color .2s ease, background-color .2s ease, transform .15s ease; }
+.tk-scope .tsk-step-opt:hover { border-color: var(--k); background: color-mix(in srgb, var(--k) 6%, transparent); }
+.tk-scope .tsk-step-opt:active { transform: scale(.98); }
+.tk-scope .tsk-step-opt.on { border-color: var(--k); background: color-mix(in srgb, var(--k) 9%, transparent); }
+.tk-scope .tsk-step-opt.tone-red { --k: #ef4444; }
+.tk-scope .tsk-step-opt.tone-orange { --k: #f97316; }
+.tk-scope .tsk-step-opt.tone-green { --k: #10b981; }
+.tk-scope .tsk-step-opt.tone-nature { --k: #8b5cf6; }
+.tk-scope .tsk-step-icon { flex: none; width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; color: var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); }
+.tk-scope .tsk-step-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tk-scope .tsk-step-text strong { font-size: 1rem; font-weight: 800; }
+.tk-scope .tsk-step-text small { font-size: .8rem; color: var(--text-muted, #64748b); }
+.tk-scope .tsk-step-go { flex: none; color: var(--text-muted, #94a3b8); }
+.tsk-step-back { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.tsk-step-back.block { width: 100%; }
+/* In the form: the two choices made, a tap goes back to change one */
+.tk-scope .tsk-step-sum { display: flex; flex-wrap: wrap; gap: 8px; }
+.tk-scope .tsk-step-sum button { --k: #3b82f6; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--k) 40%, transparent); background: color-mix(in srgb, var(--k) 9%, transparent); color: var(--k); font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; }
+.tk-scope .tsk-step-sum button em { font-style: normal; font-weight: 600; font-size: .74rem; opacity: .75; }
+.tk-scope .tsk-step-sum button.tone-red { --k: #ef4444; }
+.tk-scope .tsk-step-sum button.tone-orange { --k: #f97316; }
+.tk-scope .tsk-step-sum button.tone-nature { --k: #8b5cf6; }
+
+/* The program's activity dialog's look (white, rounded, roomy fields): with its nature step */
+.tk-dialog.pg-entry-dlg { background: #fff; border: none; border-radius: 22px; }
+.tk-dialog.pg-entry-dlg .dialog-header { background: #fff; border-bottom: none; padding: 22px 24px 6px; }
+.tk-dialog.pg-entry-dlg .dialog-title h2 { font-size: 1.2rem; font-weight: 800; }
+.tk-dialog.pg-entry-dlg .dialog-body { background: #fff; padding: 14px 24px 8px; }
+.tk-dialog.pg-entry-dlg .dialog-footer { background: #fff; border-top: none; padding: 14px 24px 22px; }
+/* The kit paints fields with --tk-field (!important): white here */
+.tk-scope.pg-entry-dlg, .tk-overlay.tk-desk .tk-dialog.tk-scope.pg-entry-dlg { --tk-field: #fff; }
+body.dark-mode .tk-scope.pg-entry-dlg, body.dark-mode .tk-overlay.tk-desk .tk-dialog.tk-scope.pg-entry-dlg { --tk-field: var(--card-bg); }
+.tk-scope.pg-entry-dlg .tk-form { background: transparent; }
+.tk-scope.pg-entry-dlg .tk-label { color: #6b7280; font-size: .82rem; margin-bottom: 7px; }
+.tk-scope.pg-entry-dlg .tk-input { background: #fff; border: 1.5px solid #E5E7EB; border-radius: 14px; min-height: 50px; padding: 0 14px; font-size: 1rem; transition: border-color .15s, box-shadow .15s; }
+.tk-scope.pg-entry-dlg .tk-input:focus, .tk-scope.pg-entry-dlg .tk-input:hover { border-color: #f97316; box-shadow: 0 0 0 4px rgba(249, 115, 22, .12); outline: none; }
+.tk-scope.pg-entry-dlg .tk-missing .tk-input { border-color: #f97316; }
+body.dark-mode .tk-dialog.pg-entry-dlg, body.dark-mode .tk-dialog.pg-entry-dlg .dialog-header,
+body.dark-mode .tk-dialog.pg-entry-dlg .dialog-body, body.dark-mode .tk-dialog.pg-entry-dlg .dialog-footer,
+body.dark-mode .tk-scope.pg-entry-dlg .tk-input { background: var(--card-bg); color: var(--text); border-color: var(--border); }
+
+/* Adding / editing a task: the program dialog's look, its fields and choices grey (they show on the white) */
+.tk-scope.tsk-add-dlg .tk-sec { border: none; background: transparent; box-shadow: none; padding: 0; }
+.tk-scope.tsk-add-dlg .tk-sec-body { padding: 0; }
+.tk-scope.tsk-add-dlg, .tk-overlay.tk-desk .tk-dialog.tk-scope.tsk-add-dlg { --tk-field: #F3F4F6; }
+.tk-scope.tsk-add-dlg .tk-input { background: #F3F4F6; border-color: #E5E7EB; }
+.tk-scope.tsk-add-dlg .tk-input:focus { background: #fff; }
+.tk-scope.tsk-add-dlg .tk-seg { background: #F3F4F6; border-color: #E5E7EB; }
+.tk-scope.tsk-add-dlg .tk-seg button:not(.on),
+.tk-scope.tsk-add-dlg .tk-kind button:not(.on),
+.tk-scope.tsk-add-dlg .tk-choice-list button:not(.on),
+.tk-scope.tsk-add-dlg .tk-days button:not(.on),
+.tk-scope.tsk-add-dlg .tsk-step-opt:not(.on) { background: #F3F4F6; border-color: #E5E7EB; }
+.tk-scope.tsk-add-dlg .tsk-step-opt:not(.on):hover { background: #E5E7EB; }
+.tk-scope.tsk-add-dlg .tsk-time { background: #F9FAFB; }
+body.dark-mode .tk-scope.tsk-add-dlg, body.dark-mode .tk-overlay.tk-desk .tk-dialog.tk-scope.tsk-add-dlg { --tk-field: rgba(255, 255, 255, 0.06); }
+body.dark-mode .tk-scope.tsk-add-dlg .tk-input,
+body.dark-mode .tk-scope.tsk-add-dlg .tk-seg,
+body.dark-mode .tk-scope.tsk-add-dlg .tk-seg button:not(.on),
+body.dark-mode .tk-scope.tsk-add-dlg .tk-choice-list button:not(.on),
+body.dark-mode .tk-scope.tsk-add-dlg .tk-days button:not(.on),
+body.dark-mode .tk-scope.tsk-add-dlg .tsk-step-opt:not(.on) { background: rgba(255, 255, 255, 0.06); border-color: var(--border); }

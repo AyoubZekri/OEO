@@ -21,7 +21,8 @@ export const MobileGoals: React.FC<{ c: GoalsController }> = ({ c }) => {
     <div className="tk-mpage tk-scope">
       <MobileAppBar title="الأهداف العامة" />
 
-      <div className="tk-toolbar">
+      {/* The search stays under the app bar while the goals scroll */}
+      <div className="tk-toolbar tsk-sticky-m">
         <label className="tk-search">
           <Search size={17} />
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث بالهدف أو المكلّف" />

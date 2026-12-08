@@ -24,7 +24,8 @@ export const MobileDebts: React.FC<{ c: DebtsController }> = ({ c }) => {
     <div className="tk-mpage tk-scope">
       <MobileAppBar title="الديون" />
 
-      <div className="tk-toolbar">
+      {/* The search and the filters stay under the app bar while the debts scroll */}
+      <div className="tk-toolbar tsk-sticky-m">
         <label className="tk-search">
           <Search size={17} />
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث بالدائن أو السبب" />

@@ -86,7 +86,8 @@ export const HomeTasks: React.FC = () => {
 
   return (
     <div className="tk-page tk-scope">
-      <div className="tk-actions-row">
+      {/* The buttons and the filters stay on top while the tasks scroll */}
+      <div className="tk-actions-row tsk-sticky">
         <TopbarSearch value={query} onChange={v => { setQuery(v); setArchivePage(1); }} placeholder="بحث بالمهمة، التفاصيل، المكلّف أو التاريخ..." />
         {/* The filters, named as the home page says them: «الإنجاز» (status), «المهمة» (kind), «التنفيذ» (nature) */}
         <CustomDropdown

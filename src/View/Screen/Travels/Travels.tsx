@@ -30,7 +30,8 @@ export const Travels: React.FC<{ personal?: boolean }> = ({ personal = false }) 
 
   return (
     <div className="tk-page tk-scope">
-      <div className="tk-actions-row">
+      {/* The search, the filter and «تنقل جديد» stay on top while the trips scroll */}
+      <div className="tk-actions-row tsk-sticky">
         <TopbarSearch value={query} onChange={v => setQuery(v)} placeholder="ابحث بالوجهة أو المباراة" />
         <CustomDropdown
           options={STATUS_FILTERS.map(f => ({ value: f.value || 'all', label: `${f.label} (${counts[f.value]})` }))}

@@ -1,3 +1,5 @@
+// Western digits everywhere (dates, times, numbers), before anything formats one
+import './core/functions/latinDigits'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'

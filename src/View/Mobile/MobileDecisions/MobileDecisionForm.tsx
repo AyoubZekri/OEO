@@ -14,6 +14,7 @@ import { fullName, memberPhoto } from '../MobileTeams/teamRoster';
 import { isoDay } from '../MobileTrainingSessions/sessionUtils';
 import '../MobileEvaluations/MobileEvaluations.css';
 import { showSnackbar } from '../../../core/functions/Snacpar';
+import { DateInput } from '../../shared/DateInput';
 
 export interface DecisionDraft {
   meetingId: string;
@@ -199,7 +200,7 @@ export const MobileDecisionForm: React.FC<MobileDecisionFormProps> = ({
 
         <label className="me-field">
           <span className="me-label"><Clock size={14} /> الأجل الزمني</span>
-          <input className="me-input" type="date" dir="ltr" value={draft.deadline} onChange={e => set('deadline', e.target.value)} />
+          <DateInput className="me-input" type="date" dir="ltr" value={draft.deadline} onChange={e => set('deadline', e.target.value)} />
         </label>
         <div className="mdc-quick">
           {DEADLINES.map(([label, days]) => (

@@ -7,9 +7,13 @@ import { DATA_CHANGED } from '../api/dataChanged';
 import { useAuth } from '../context/AuthContext';
 import { useSpace } from '../context/space';
 import { managementLink } from '../context/spaceLinks';
+import { playAlertSound } from './alertSound';
 
 // The notifications' channel (the server sends to it): heard, at the top of the screen, on the lock screen
-const CHANNEL = 'alerts';
+// Its sound is the app's own (res/raw/oeo_alert.wav): some phones play no sound with their default one.
+// A channel's sound cannot be changed once made: a new channel («alerts» was the one before, without it).
+const CHANNEL = 'oeo_alerts';
+const OLD_CHANNEL = 'alerts';
 
 // The phone's last token: sent again at every sign-in, even before Firebase gives it again
 const SAVED = 'push.token';
@@ -72,12 +76,17 @@ export const usePushNotifications = () => {
         vibration: true,
         lights: true,
         lightColor: '#F97316',
+        sound: 'oeo_alert.wav',
       });
+      await PushNotifications.deleteChannel({ id: OLD_CHANNEL }).catch(() => undefined);
       await PushNotifications.addListener('registration', t => {
         if (!closed) sendToken(t.value);
       });
-      // A notification came (the app open) or was tapped: the in-app alerts reload, so it shows there too
-      await PushNotifications.addListener('pushNotificationReceived', () => window.dispatchEvent(new Event(DATA_CHANGED)));
+      // A notification came with the app open (Android shows none then): its sound here, and the in-app alerts reload
+      await PushNotifications.addListener('pushNotificationReceived', () => {
+        playAlertSound();
+        window.dispatchEvent(new Event(DATA_CHANGED));
+      });
       await PushNotifications.addListener('pushNotificationActionPerformed', a => {
         window.dispatchEvent(new Event(DATA_CHANGED));
         goRef.current(a.notification.data);

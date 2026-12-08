@@ -37,7 +37,7 @@ export const useTaskSelection = (enabled: boolean) => {
     return {
       onPointerDown: (e: React.PointerEvent) => {
         // Not from its ⋮ menu
-        if (e.button !== 0 || (e.target as HTMLElement).closest('.tsk-menu-cell, .actions-cell')) return;
+        if (e.button !== 0 || (e.target as HTMLElement).closest('.tsk-menu-cell, .actions-cell, .mrm-trigger, .mrm-menu, .role-actions')) return;
         held.current = false;
         cancel();
         timer.current = window.setTimeout(() => {

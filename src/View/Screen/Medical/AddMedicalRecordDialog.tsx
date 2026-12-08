@@ -95,7 +95,7 @@ export const AddMedicalRecordDialog: React.FC<AddMedicalRecordDialogProps> = ({ 
         const type = ind.type?.trim();
         const role = ind.role?.name?.trim();
         return (
-          type === 'طبيب' || type === 'doctor' ||
+          type === 'طبيب' || type === 'doctor' || type === 'coach' ||
           role === 'طبيب' || role === 'طبيب الفريق' ||
           (role && role.includes('طبيب')) || (type && type.includes('طبيب'))
         );

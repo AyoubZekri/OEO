@@ -12,6 +12,7 @@ import type { MemberModel } from '../../Screen/Members/member_model';
 import type { DisciplinaryModel } from '../../Screen/Disciplinary/disciplinary_data';
 import '../MobileEvaluations/MobileEvaluations.css';
 import './MobileDisciplinaryForm.css';
+import { DateInput } from '../../shared/DateInput';
 
 interface MobileDisciplinaryFormProps {
   /** Action being edited; null when adding a new one */
@@ -269,7 +270,7 @@ export const MobileDisciplinaryForm: React.FC<MobileDisciplinaryFormProps> = ({
       <Step title="تفاصيل الواقعة" error={showErrors && (errors.date || errors.reason)} sectionRef={incidentRef}>
         <label className="me-field">
           <span className="me-label"><Calendar size={14} /> تاريخ الحدث</span>
-          <input
+          <DateInput
             className={`me-input ${showErrors && errors.date ? 'invalid' : ''}`}
             type="date"
             dir="ltr"
@@ -285,7 +286,7 @@ export const MobileDisciplinaryForm: React.FC<MobileDisciplinaryFormProps> = ({
 
         <label className="me-field">
           <span className="me-label"><Clock size={14} /> ساعة الحدث</span>
-          <input className="me-input" type="time" dir="ltr" value={form.incidentTime || ''} onChange={e => set('incidentTime', e.target.value)} />
+          <DateInput className="me-input" type="time" dir="ltr" value={form.incidentTime || ''} onChange={e => set('incidentTime', e.target.value)} />
         </label>
 
         <label className="me-field">
@@ -315,7 +316,7 @@ export const MobileDisciplinaryForm: React.FC<MobileDisciplinaryFormProps> = ({
         <Step title={type === 'طلب توضيح' ? 'أجل الرد' : 'جلسة الاستماع'}>
           <label className="me-field">
             <span className="me-label"><Clock size={14} /> {type === 'طلب توضيح' ? 'آخر أجل للرد' : 'موعد الجلسة'}</span>
-            <input
+            <DateInput
               className="me-input"
               type="date"
               dir="ltr"
@@ -330,7 +331,7 @@ export const MobileDisciplinaryForm: React.FC<MobileDisciplinaryFormProps> = ({
           {type === 'استدعاء جلسة' && (
             <label className="me-field">
               <span className="me-label"><Clock size={14} /> ساعة الجلسة</span>
-              <input className="me-input" type="time" dir="ltr" value={form.hearingTime || ''} onChange={e => set('hearingTime', e.target.value)} />
+              <DateInput className="me-input" type="time" dir="ltr" value={form.hearingTime || ''} onChange={e => set('hearingTime', e.target.value)} />
             </label>
           )}
 

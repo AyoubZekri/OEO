@@ -13,6 +13,7 @@ import {
 import { ReportSummary } from './ReportSummary';
 import { ReportRecords } from './ReportRecords';
 import './MobileReports.css';
+import { DateInput } from '../../shared/DateInput';
 
 interface MobileReportsProps {
   c: ReturnType<typeof useReportsController>;
@@ -65,7 +66,8 @@ export const MobileReports: React.FC<MobileReportsProps> = ({ c, allowed, canDel
     <div className="mrp-page">
       <MobileAppBar title="التقارير" />
 
-      {/* Report category */}
+      {/* Report category: stays under the app bar while the report scrolls */}
+      <div className="sticky-top-m">
       <div className="mrp-cats">
         {categories.map(x => (
           <button key={x.id} type="button" className={`tone-${x.tone} ${cat === x.id ? 'on' : ''}`} onClick={() => c.setActiveCategory(x.id)}>
@@ -73,6 +75,7 @@ export const MobileReports: React.FC<MobileReportsProps> = ({ c, allowed, canDel
             {x.short}
           </button>
         ))}
+      </div>
       </div>
 
       {cat === 'individuals' && (
@@ -108,8 +111,8 @@ export const MobileReports: React.FC<MobileReportsProps> = ({ c, allowed, canDel
         />
         {c.presetDate === 'custom' && (
           <div className="mrp-dates">
-            <label><small>من</small><input type="date" dir="ltr" value={c.fromDate} onChange={e => c.setFromDate(e.target.value)} /></label>
-            <label><small>إلى</small><input type="date" dir="ltr" value={c.toDate} onChange={e => c.setToDate(e.target.value)} /></label>
+            <label><small>من</small><DateInput type="date" dir="ltr" value={c.fromDate} onChange={e => c.setFromDate(e.target.value)} /></label>
+            <label><small>إلى</small><DateInput type="date" dir="ltr" value={c.toDate} onChange={e => c.setToDate(e.target.value)} /></label>
           </div>
         )}
 

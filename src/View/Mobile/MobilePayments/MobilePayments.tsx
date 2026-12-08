@@ -124,7 +124,8 @@ export const MobilePayments: React.FC<MobilePaymentsProps> = ({
         </button>
       )}
 
-      {/* Search and filters: one card */}
+      {/* Search and filters: one card; it stays under the app bar while the payments scroll */}
+      <div className="sticky-top-m">
       <section className="mpy-filterbar">
         <label className="mpy-search">
           <Search size={17} />
@@ -180,6 +181,7 @@ export const MobilePayments: React.FC<MobilePaymentsProps> = ({
         </div>
 
       </section>
+      </div>
 
       {c.isLoading && !c.payments.length ? (
         <MobileLoader text="جاري تحميل العمليات..." />

@@ -60,7 +60,8 @@ export const EquipmentOperations: React.FC = () => {
 
   return (
     <div className="equipment-page-wrapper">
-      <div className="equipment-header" style={{ justifyContent: 'flex-end' }}>
+      {/* Stays on top while the operations scroll */}
+      <div className="equipment-header sticky-top" style={{ justifyContent: 'flex-end' }}>
         {(hasAccess(permissions.equipmentOperations.handover) || hasAccess(permissions.equipmentOperations.return)) && (
           <button className="add-eq-btn" onClick={() => { setEditingOperation(null); setIsDialogOpen(true); }}>
             <ArrowLeftRight size={20} />

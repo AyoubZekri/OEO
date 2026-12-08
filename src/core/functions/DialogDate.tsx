@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AppColor } from '../constant/Colorapp';
+import { DateInput } from '../../View/shared/DateInput';
 
 interface DialogDateProps {
   isOpen: boolean;
@@ -33,7 +34,7 @@ export const DialogDate: React.FC<DialogDateProps> = ({
         <div style={styles.content}>
           <div style={styles.section}>
             <p style={styles.sectionTitle}>تاريخ البداية</p>
-            <input 
+            <DateInput 
               type="date" 
               value={start} 
               onChange={(e) => setStart(e.target.value)}
@@ -43,7 +44,7 @@ export const DialogDate: React.FC<DialogDateProps> = ({
 
           <div style={styles.section}>
             <p style={styles.sectionTitle}>تاريخ النهاية</p>
-            <input 
+            <DateInput 
               type="date" 
               value={end} 
               onChange={(e) => setEnd(e.target.value)}

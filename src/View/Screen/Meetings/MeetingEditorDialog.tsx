@@ -7,6 +7,7 @@ import { pointText } from '../../Mobile/MobileMeetings/meetingUtils';
 import { isoDay } from '../../Mobile/MobileTrainingSessions/sessionUtils';
 import { MEMBER_ROLES } from '../Absence/absenceUtils';
 import './MeetingEditorDialog.css';
+import { DateInput } from '../../shared/DateInput';
 
 type Controller = ReturnType<typeof useMeetingsController>;
 
@@ -14,8 +15,8 @@ type Controller = ReturnType<typeof useMeetingsController>;
 const GROUPS: { key: string; label: string; match: (type: string) => boolean }[] = [
   { key: 'all', label: 'الكل', match: () => true },
   { key: 'players', label: 'اللاعبون', match: t => t === 'player' || t === 'لاعب' },
-  { key: 'staff', label: 'الطاقم الفني', match: t => ['coach', 'assistant_coach', 'goalkeeper_coach', 'physical_trainer', 'doctor', 'equipment_manager'].includes(t) },
-  { key: 'admin', label: 'الإدارة', match: t => ['employee', 'admin'].includes(t) },
+  { key: 'staff', label: 'الطاقم الفني', match: t => ['coach', 'equipment_manager'].includes(t) },
+  { key: 'admin', label: 'الإدارة', match: t => ['supervisor', 'admin'].includes(t) },
 ];
 
 const DAYS = [{ label: 'اليوم', offset: 0 }, { label: 'غداً', offset: 1 }, { label: 'بعد غد', offset: 2 }];
@@ -93,7 +94,7 @@ export const MeetingEditorDialog: React.FC<{ c: Controller }> = ({ c }) => {
             <div className="med-row">
               <div className="med-field">
                 <span>التاريخ</span>
-                <div className={`med-input ${error('date') ? 'is-missing' : ''}`}><input type="date" dir="ltr" value={c.date} onChange={e => c.setDate(e.target.value)} /></div>
+                <div className={`med-input ${error('date') ? 'is-missing' : ''}`}><DateInput type="date" dir="ltr" value={c.date} onChange={e => c.setDate(e.target.value)} /></div>
                 {fieldError('date')}
                 <div className="med-quick">
                   {DAYS.map(d => (
@@ -103,7 +104,7 @@ export const MeetingEditorDialog: React.FC<{ c: Controller }> = ({ c }) => {
               </div>
               <label className="med-field">
                 <span>الوقت</span>
-                <div className={`med-input ${error('time') ? 'is-missing' : ''}`}><input type="time" dir="ltr" value={c.time} onChange={e => c.setTime(e.target.value)} /></div>
+                <div className={`med-input ${error('time') ? 'is-missing' : ''}`}><DateInput type="time" dir="ltr" value={c.time} onChange={e => c.setTime(e.target.value)} /></div>
                 {fieldError('time')}
               </label>
             </div>

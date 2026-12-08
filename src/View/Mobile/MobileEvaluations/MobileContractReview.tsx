@@ -10,6 +10,7 @@ import type { EvaluationRecord } from '../../Screen/Members/Evaluation/evaluatio
 import type { MemberModel } from '../../Screen/Members/member_model';
 import './MobileEvaluations.css';
 import { confirmDelete } from '../../shared/confirmDelete';
+import { DateInput } from '../../shared/DateInput';
 
 interface MobileContractReviewProps {
   player: MemberModel;
@@ -156,7 +157,7 @@ export const MobileContractReview: React.FC<MobileContractReviewProps> = ({ play
               <>
                 <label className="me-field">
                   <span className="me-label"><Calendar size={14} /> تاريخ الجلسة</span>
-                  <input className="me-input" type="date" dir="ltr" value={meetingDate} onChange={e => setMeetingDate(e.target.value)} />
+                  <DateInput className="me-input" type="date" dir="ltr" value={meetingDate} onChange={e => setMeetingDate(e.target.value)} />
                 </label>
                 <MobileSelect
                   label="النتيجة النهائية للجلسة"

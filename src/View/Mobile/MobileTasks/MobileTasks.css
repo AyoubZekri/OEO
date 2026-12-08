@@ -317,3 +317,11 @@ body.dark-mode .tsk-hcard.kind-normal { --k: #64748b; --k-bg: var(--tk-card); --
 
 /* The upcoming appointments' cards: in white (their kind's badge keeps its colour) */
 .tsk-ucards .tsk-hcard { --k-bg: var(--tk-card); --k-line: var(--tk-border); }
+
+/* A finished task (done or cancelled): a grey card, whatever its kind */
+.tsk-hcard.done { --k: #6B7280; --k-bg: #E5E7EB; --k-line: #D1D5DB; }
+.tsk-hcard.done .tsk-hcard-kind { background: #D1D5DB; color: #4B5563; }
+.tsk-hcard.done .tsk-hcard-title { color: #6B7280; }
+body.dark-mode .tsk-hcard.done { --k: #64748b; --k-bg: rgba(148, 163, 184, 0.22); --k-line: rgba(148, 163, 184, 0.4); }
+body.dark-mode .tsk-hcard.done .tsk-hcard-kind { background: rgba(148, 163, 184, 0.18); color: #94A3B8; }
+body.dark-mode .tsk-hcard.done .tsk-hcard-title { color: #94A3B8; }

@@ -129,6 +129,8 @@ export const MobileTrainingSessions: React.FC<MobileTrainingSessionsProps> = ({ 
         </section>
       )}
 
+      {/* The category filter and «القادمة / السابقة» stay under the app bar while the sessions scroll */}
+      <div className="sticky-top-m stack">
       {/* Category filter: searchable list (reloads from the server, like the desktop dropdown) */}
       {!personal && teams.length > 0 && (
         <MobileSelect
@@ -158,6 +160,7 @@ export const MobileTrainingSessions: React.FC<MobileTrainingSessionsProps> = ({ 
         <button type="button" role="tab" aria-selected={period === 'past'} className={period === 'past' ? 'active' : ''} onClick={() => setPeriod('past')}>
           السابقة <span>{past.length}</span>
         </button>
+      </div>
       </div>
 
       {controller.isLoading ? (

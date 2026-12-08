@@ -69,7 +69,7 @@ export const Medical: React.FC<{ personal?: boolean }> = ({ personal = false }) 
   return (
     <div className="members-container" style={{ margin: '0', animation: 'fadeIn 0.4s ease-out' }}>
       {/* On the right (the page is right to left): the add button, then the member filter */}
-      <div className="members-header" style={{ marginBottom: '24px', justifyContent: 'flex-start' }}>
+      <div className="members-header sticky-top" style={{ marginBottom: '24px', justifyContent: 'flex-start' }}>
         <div className="header-actions" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
           {can('medical', 'add') && (
             <button className="add-btn" onClick={openAddDialog} style={{

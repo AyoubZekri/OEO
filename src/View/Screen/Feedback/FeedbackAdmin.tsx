@@ -84,7 +84,8 @@ export const FeedbackAdmin: React.FC = () => {
       <div className="tk-mpage tk-scope">
         <MobileAppBar title="آراء الأعضاء" />
 
-        <div className="tk-toolbar">
+        {/* It stays under the app bar while the opinions scroll */}
+        <div className="tk-toolbar tsk-sticky-m">
           <label className="tk-search">
             <Search size={17} />
             <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث بالموضوع أو اسم العضو" />
@@ -136,7 +137,8 @@ export const FeedbackAdmin: React.FC = () => {
 
   return (
     <div className="tk-page tk-scope">
-      <div className="tk-actions-row">
+      {/* The search and the filters stay on top while the opinions scroll */}
+      <div className="tk-actions-row tsk-sticky">
         <TopbarSearch value={query} onChange={setQuery} placeholder="ابحث بالموضوع أو اسم العضو" />
         <CustomDropdown options={TYPE_OPTIONS} value={type || 'all'} onChange={v => setType(v === 'all' ? '' : v as FeedbackType)} />
         <CustomDropdown options={STATUS_OPTIONS} value={status || 'all'} onChange={v => setStatus(v === 'all' ? '' : v as FeedbackStatus)} />

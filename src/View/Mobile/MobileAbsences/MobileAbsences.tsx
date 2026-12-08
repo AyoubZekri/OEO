@@ -75,6 +75,8 @@ export const MobileAbsences: React.FC<{ c: ReturnType<typeof useAbsenceRequestsC
     <div className="mab-page">
       <MobileAppBar title="الغيابات والتبريرات" />
 
+      {/* The tabs, the search and the filters stay under the app bar while the page scrolls */}
+      <div className="sticky-top-m stack">
       <div className="mab-tabs" role="tablist">
         {tabs.map(t => (
           <button
@@ -111,6 +113,7 @@ export const MobileAbsences: React.FC<{ c: ReturnType<typeof useAbsenceRequestsC
           </div>
         </>
       )}
+      </div>
 
       {/* Members */}
       {c.activeTab === 'members' && (

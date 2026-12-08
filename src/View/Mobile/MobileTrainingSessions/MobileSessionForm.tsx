@@ -7,6 +7,7 @@ import type { TrainingSessionModel } from '../../Screen/TrainingSessions/Trainin
 import { durationOf, durationText, isoDay } from './sessionUtils';
 import '../MobileEvaluations/MobileEvaluations.css';
 import './MobileSessionForm.css';
+import { DateInput } from '../../shared/DateInput';
 
 interface MobileSessionFormProps {
   /** Session being edited; null when adding a new one */
@@ -114,7 +115,7 @@ export const MobileSessionForm: React.FC<MobileSessionFormProps> = ({
       {/* Date */}
       <section className={`msf-card ${showErrors && errors.date ? 'has-error' : ''}`}>
         <h3 className="msf-title"><Calendar size={16} /> تاريخ الحصة</h3>
-        <input className="me-input" type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
+        <DateInput className="me-input" type="date" dir="ltr" value={date} onChange={e => setDate(e.target.value)} />
         <div className="msf-chips">
           {chip('اليوم', date === isoDay(0), () => setDate(isoDay(0)))}
           {chip('غداً', date === isoDay(1), () => setDate(isoDay(1)))}
@@ -133,7 +134,7 @@ export const MobileSessionForm: React.FC<MobileSessionFormProps> = ({
         <div className="msf-times">
           <label className="msf-time">
             <span>البداية</span>
-            <input
+            <DateInput
               type="time"
               dir="ltr"
               value={start}
@@ -147,7 +148,7 @@ export const MobileSessionForm: React.FC<MobileSessionFormProps> = ({
           </label>
           <label className="msf-time">
             <span>النهاية</span>
-            <input type="time" dir="ltr" value={end} onChange={e => setEnd(e.target.value)} />
+            <DateInput type="time" dir="ltr" value={end} onChange={e => setEnd(e.target.value)} />
           </label>
         </div>
         <div className="msf-duration">

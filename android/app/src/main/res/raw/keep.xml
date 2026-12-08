@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notifications' sound is named by the server (FCM) and the channel, not in the code: kept in a release build -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/oeo_alert" />

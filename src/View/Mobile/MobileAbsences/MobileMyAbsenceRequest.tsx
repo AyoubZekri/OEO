@@ -7,6 +7,7 @@ import { REQUEST_KINDS, ANNOUNCE_EVENTS, MAX_DOC, todayIso, requestError, reques
 import { showSnackbar } from '../../../core/functions/Snacpar';
 import '../MobileEvaluations/MobileEvaluations.css';
 import './MobileAbsences.css';
+import { DateInput } from '../../shared/DateInput';
 
 type Kind = MyAbsenceRequest['kind'];
 
@@ -101,13 +102,13 @@ export const MobileMyAbsenceRequest: React.FC<{ onSubmit: (data: MyAbsenceReques
       <section className="me-card">
         <label className="me-field">
           <span className="me-label"><Calendar size={14} /> {kind === 'leave' ? 'من' : 'التاريخ'}</span>
-          <input className={`me-input ${errorOf('from') ? 'is-missing' : ''}`} type="date" dir="ltr" value={from} min={todayIso()} onChange={e => { setFrom(e.target.value); setError(null); }} />
+          <DateInput className={`me-input ${errorOf('from') ? 'is-missing' : ''}`} type="date" dir="ltr" value={from} min={todayIso()} onChange={e => { setFrom(e.target.value); setError(null); }} />
           {errorOf('from') && <p className="mab-error"><AlertCircle size={14} /> {errorOf('from')}</p>}
         </label>
         {kind === 'leave' && (
           <label className="me-field">
             <span className="me-label"><Calendar size={14} /> إلى</span>
-            <input className={`me-input ${errorOf('to') ? 'is-missing' : ''}`} type="date" dir="ltr" value={to} min={from || todayIso()} onChange={e => { setTo(e.target.value); setError(null); }} />
+            <DateInput className={`me-input ${errorOf('to') ? 'is-missing' : ''}`} type="date" dir="ltr" value={to} min={from || todayIso()} onChange={e => { setTo(e.target.value); setError(null); }} />
             {errorOf('to') && <p className="mab-error"><AlertCircle size={14} /> {errorOf('to')}</p>}
           </label>
         )}

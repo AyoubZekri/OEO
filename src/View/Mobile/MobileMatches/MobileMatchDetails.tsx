@@ -14,6 +14,7 @@ import '../MobileEvaluations/MobileEvaluations.css';
 import './MobileMatchDetails.css';
 // The attendance card is the training session's one
 import '../MobileTrainingSessions/MobileSessionDetails.css';
+import { DateInput } from '../../shared/DateInput';
 
 interface MobileMatchDetailsProps {
   match: Match;
@@ -100,7 +101,7 @@ export const MobileMatchDetails: React.FC<MobileMatchDetailsProps> = ({ match, s
           <h3 className="me-section-title"><span><Flag size={16} /></span>حالة المباراة</h3>
           {rescheduling ? (
             <div className="mmd-reschedule">
-              <input className="me-input" type="datetime-local" dir="ltr" value={newDate} onChange={e => setNewDate(e.target.value)} />
+              <DateInput className="me-input" type="datetime-local" dir="ltr" value={newDate} onChange={e => setNewDate(e.target.value)} />
               <div className="mmd-reschedule-btns">
                 <button type="button" className="me-btn" onClick={() => setRescheduling(false)}>رجوع</button>
                 <button type="button" className="me-btn primary" disabled={!newDate} onClick={() => actions.reschedule(match, newDate)}>تأكيد</button>

@@ -79,6 +79,8 @@ export interface TaskPayload {
   kind: Task['kind'];
   nature: Task['nature'];
   assignee_id: number;
+  /** Every member chosen: one task for all of them (the first is assignee_id) */
+  assignee_ids?: number[];
   alert_at?: string | null;
   due_at?: string | null;
   schedule?: 'event' | 'periodic' | 'once' | 'single';
@@ -96,7 +98,10 @@ export interface TaskPayload {
 const body = ({ audio, ...data }: TaskPayload) => {
   if (!audio) return data;
   const form = new FormData();
-  Object.entries(data).forEach(([k, v]) => { if (v !== null && v !== undefined) form.append(k, String(v)); });
+  Object.entries(data).forEach(([k, v]) => {
+    if (Array.isArray(v)) v.forEach(x => form.append(`${k}[]`, String(x)));
+    else if (v !== null && v !== undefined) form.append(k, String(v));
+  });
   const ext = audio.type.includes('wav') ? 'wav' : audio.type.includes('mp4') ? 'm4a' : audio.type.includes('ogg') ? 'ogg' : 'webm';
   form.append('audio', audio, `voice.${ext}`);
   return form;

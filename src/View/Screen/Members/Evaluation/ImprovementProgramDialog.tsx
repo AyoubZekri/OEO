@@ -5,6 +5,7 @@ import type { EvaluationRecord } from './evaluation_data';
 import type { MemberModel } from '../member_model';
 import './Evaluation.css';
 import { confirmDelete } from '../../../shared/confirmDelete';
+import { DateInput } from '../../../shared/DateInput';
 
 interface ImprovementProgramDialogProps {
   player: MemberModel;
@@ -161,7 +162,7 @@ export const ImprovementProgramDialog: React.FC<ImprovementProgramDialogProps> =
                     <Calendar size={18} color="var(--accent)" /> تاريخ البداية
                   </label>
                   {isEditing ? (
-                    <input type="date" value={programStart} onChange={e => setProgramStart(e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', color: 'var(--text-h)', fontSize: '1.1rem', fontWeight: 'bold', outline: 'none' }} />
+                    <DateInput type="date" value={programStart} onChange={e => setProgramStart(e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', color: 'var(--text-h)', fontSize: '1.1rem', fontWeight: 'bold', outline: 'none' }} />
                   ) : (
                     <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--text-h)' }}>{programStart || '---'}</div>
                   )}
@@ -171,7 +172,7 @@ export const ImprovementProgramDialog: React.FC<ImprovementProgramDialogProps> =
                     <Calendar size={18} color="var(--accent)" /> تاريخ النهاية
                   </label>
                   {isEditing ? (
-                    <input type="date" value={programEnd} onChange={e => setProgramEnd(e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', color: 'var(--text-h)', fontSize: '1.1rem', fontWeight: 'bold', outline: 'none' }} />
+                    <DateInput type="date" value={programEnd} onChange={e => setProgramEnd(e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', color: 'var(--text-h)', fontSize: '1.1rem', fontWeight: 'bold', outline: 'none' }} />
                   ) : (
                     <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--text-h)' }}>{programEnd || '---'}</div>
                   )}
@@ -181,7 +182,7 @@ export const ImprovementProgramDialog: React.FC<ImprovementProgramDialogProps> =
                     <Activity size={18} color="var(--accent)" /> موعد إعادة التقييم
                   </label>
                   {isEditing ? (
-                    <input type="date" value={nextEvalDate} onChange={e => setNextEvalDate(e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', color: 'var(--text-h)', fontSize: '1.1rem', fontWeight: 'bold', outline: 'none' }} />
+                    <DateInput type="date" value={nextEvalDate} onChange={e => setNextEvalDate(e.target.value)} style={{ width: '100%', background: 'transparent', border: 'none', color: 'var(--text-h)', fontSize: '1.1rem', fontWeight: 'bold', outline: 'none' }} />
                   ) : (
                     <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--text-h)' }}>{nextEvalDate || '---'}</div>
                   )}

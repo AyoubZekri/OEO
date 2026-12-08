@@ -33,6 +33,7 @@ import { useBackCloses } from '../../Mobile/widgets/useBackCloses';
 import { TopbarSearch } from '../../widget/TopbarSearch';
 import { StateIcon } from '../../widget/StateIcon';
 import { MemberDetails } from './MemberDetails';
+import { postLabel } from '../../Mobile/MobileMembers/memberLabels';
 
 export const Members: React.FC = () => {
   const { t } = useTranslation();
@@ -190,7 +191,8 @@ export const Members: React.FC = () => {
 
       {/* Desktop layout (unchanged) */}
       <div className="members-desktop">
-      <div className="members-header">
+      {/* The search, the filters and the buttons stay on top while the members scroll */}
+      <div className="members-header sticky-top">
 
 
         <div className="members-actions">
@@ -276,7 +278,7 @@ export const Members: React.FC = () => {
                     {member.first_name} {member.last_name}
                   </td>
                   <td data-label={t('members.type', 'المنصب')}>
-                    {member.type === 'player' ? 'لاعب' : member.type === 'coach' ? 'مدرب' : member.type === 'assistant_coach' ? 'مساعد مدرب' : member.type === 'goalkeeper_coach' ? 'مدرب حراس' : member.type === 'physical_trainer' ? 'محضر بدني' : member.type === 'equipment_manager' ? 'مسؤول العتاد' : member.type === 'admin' ? 'إداري' : member.type === 'doctor' ? 'طبيب' : member.type === 'employee' ? 'موظف' : member.type === 'general_coordinator' ? 'المنسق العام' : member.type === 'supervisor' ? 'المشرف' : member.type === 'accountant' ? 'محاسب' : member.type}
+                    {postLabel(member.type)}
                   </td>
                   <td data-label={t('members.jersey', 'رقم القميص')} className="jersey-cell">
                     {member.Shirt_number ? <span className="jersey-number">{member.Shirt_number}</span> : '-'}

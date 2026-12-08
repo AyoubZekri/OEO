@@ -6,6 +6,7 @@ import { Applink } from '../../../LinkApi';
 import { CustomDropdown } from '../../widget/CustomDropdown';
 import { CustomMultiSelect } from '../../widget/CustomMultiSelect';
 import { ABSENCE_TYPES, EVENT_CATEGORIES, memberName, memberRole } from './absenceUtils';
+import { DateInput } from '../../shared/DateInput';
 
 /** "Name · role": players and staff are listed together */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- members come untyped from the API
@@ -210,7 +211,7 @@ export const AddAbsenceDialog: React.FC<AddAbsenceDialogProps> = ({ isOpen, onCl
           <div className={`ab-row ${(recordMode === 'request' || recordMode === 'late') ? 'two' : ''}`}>
             <label className="ab-field">
               <span><Calendar size={15} /> التاريخ</span>
-              <input type="date" dir="ltr" className={showErrors && !formData.event_date ? 'is-missing' : ''} value={formData.event_date} onChange={(e) => setFormData({ ...formData, event_date: e.target.value })} />
+              <DateInput type="date" dir="ltr" className={showErrors && !formData.event_date ? 'is-missing' : ''} value={formData.event_date} onChange={(e) => setFormData({ ...formData, event_date: e.target.value })} />
               {showErrors && !formData.event_date && <p className="ab-field-error"><AlertCircle size={13} /> حدد التاريخ</p>}
             </label>
             {(recordMode === 'request' || recordMode === 'late') && (

@@ -45,6 +45,8 @@ export const MobileContracts: React.FC<MobileContractsProps> = ({ c, can }) => {
     <div className="mct-page">
       <MobileAppBar title="العقود" />
 
+      {/* The search and the type filter stay under the app bar while the contracts scroll */}
+      <div className="sticky-top-m stack">
       <label className="mct-search">
         <Search size={17} />
         <input
@@ -78,6 +80,7 @@ export const MobileContracts: React.FC<MobileContractsProps> = ({ c, can }) => {
           )}
         />
       )}
+      </div>
 
       {c.isLoading && !c.contracts.length ? (
         <MobileLoader text="جاري تحميل العقود..." />

@@ -302,7 +302,8 @@ export const Matches = ({ personal = false }: { personal?: boolean }) => {
 
   return (
     <div className="members-container" style={{ margin: '0' }}>
-      <div className="members-header">
+      {/* The search and the buttons stay on top while the matches scroll */}
+      <div className="members-header sticky-top">
 
         <div className="members-actions">
           <TopbarSearch value={searchQuery} onChange={v => setSearchQuery(v)} placeholder="ابحث باسم الخصم" />

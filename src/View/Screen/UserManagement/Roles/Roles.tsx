@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Edit2, Trash2, Shield, X, CheckCircle2, ShieldCheck, ShieldAlert, FolderPlus, FolderOpen, Layers } from 'lucide-react';
+import { Plus, Check, Shield, X, CheckCircle2, ShieldCheck, ShieldAlert, FolderPlus, FolderOpen, Layers } from 'lucide-react';
 import { useRolesController } from './RolesController';
-import { ActionsMenu } from '../../../widget/ActionsMenu';
+import { TaskSelectionBar } from '../../Tasks/parts/TaskSelection';
+import { useTaskSelection } from '../../Tasks/parts/useTaskSelection';
 import { RoleDialog } from './RoleDialog';
 import { useAuth } from '../../../../core/context/AuthContext';
 import { defaultPermissions, type PermissionModule } from './role_model';
@@ -14,6 +15,9 @@ import './Roles.css';
 
 // Section icons come from the shared permission icons
 const getModuleIcon = (moduleKey: string) => React.createElement(MODULE_ICONS[moduleKey as PermissionModule] || Shield, { size: 22 });
+
+/** The grouped view: each section's row in its own colour, the app's warm tones in turn */
+const GROUP_TONES = 6;
 
 export const Roles: React.FC = () => {
   const { permissions, isFullAccess } = useAuth();
@@ -31,6 +35,8 @@ export const Roles: React.FC = () => {
     edit: hasAccess(permissions.usersAndRoles.editRoles),
     delete: hasAccess(permissions.usersAndRoles.deleteRoles),
   };
+  // Holding a role selects it (then a tap adds others): the bar at the bottom edits it or deletes them — as the tasks
+  const select = useTaskSelection(sectionCan.edit || sectionCan.delete);
 
   const isMobile = useIsMobile();
   if (isMobile) {
@@ -51,11 +57,33 @@ export const Roles: React.FC = () => {
   const shown = controller.roles.filter(r => filter === 'all' || (filter === 'none' ? !r.sectionId : r.sectionId === filter));
 
 
-  /** A role's card (dragged onto a section: moved into it) */
-  const roleCard = (role: (typeof controller.roles)[number]) => (
+  /** A section's whole row takes a dragged role (its card, its roles, the space between): moved into it ('' : none) */
+  const dropOn = (sectionId: string) => ({
+    onDragOver: (e: React.DragEvent) => {
+      if (!e.dataTransfer.types.includes(ROLE_DRAG_TYPE)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      if (overSide !== sectionId) setOverSide(sectionId);
+    },
+    onDragLeave: (e: React.DragEvent) => {
+      // Leaving the row, not just passing from one of its parts to another
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverSide(o => (o === sectionId ? null : o));
+    },
+    onDrop: (e: React.DragEvent) => {
+      const id = e.dataTransfer.getData(ROLE_DRAG_TYPE);
+      setOverSide(null);
+      if (id) { e.preventDefault(); controller.moveRole(id, sectionId); }
+    },
+  });
+
+  /** A role's card (dragged onto a section: moved into it; held: selected; tapped: its permissions) */
+  const roleCard = (role: (typeof controller.roles)[number]) => {
+    const picked = select.picked({ id: Number(role.id) });
+    return (
     <div
       key={role.id}
-      className={`role-card ${dragging === role.id ? 'dragging' : ''}`}
+      className={`role-card ${dragging === role.id ? 'dragging' : ''} ${select.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''}`}
+      {...select.rowProps({ id: Number(role.id) }, () => (sectionCan.edit ? controller.openEditDialog(role) : controller.openViewDialog(role)))}
       // Dragged onto a section on top: moved into it
       draggable={sectionCan.edit && controller.sections.length > 0}
       onDragStart={e => { e.dataTransfer.setData(ROLE_DRAG_TYPE, role.id); e.dataTransfer.effectAllowed = 'move'; setDragging(role.id); }}
@@ -63,18 +91,8 @@ export const Roles: React.FC = () => {
     >
       <div className="role-card-header">
         <div className="role-title">
-          <Shield size={24} className={role.accessLevel === 'full' ? 'icon-full' : 'icon-partial'} />
+          {picked ? <span className="role-picked-mark"><Check size={16} strokeWidth={3} /></span> : <Shield size={24} className={role.accessLevel === 'full' ? 'icon-full' : 'icon-partial'} />}
           <h2>{role.name}</h2>
-        </div>
-        {/* Its actions in one ⋮ (those this role may do) */}
-        <div className="role-actions" onMouseDown={e => e.stopPropagation()} draggable={false} onDragStart={e => e.preventDefault()}>
-          <ActionsMenu
-            label="إجراءات الدور"
-            items={[
-              ...(hasAccess(permissions.usersAndRoles.editRoles) ? [{ key: 'edit', label: t('roles_permissions.edit_permissions'), icon: Edit2, color: '#f97316', onClick: () => controller.openEditDialog(role) }] : []),
-              ...(hasAccess(permissions.usersAndRoles.deleteRoles) ? [{ key: 'delete', label: 'حذف', icon: Trash2, danger: true, onClick: () => controller.handleDeleteRole(role.id) }] : []),
-            ]}
-          />
         </div>
       </div>
 
@@ -86,10 +104,13 @@ export const Roles: React.FC = () => {
         {/* Permissions are now shown in the view dialog */}
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div className="roles-container">
+      {/* The add buttons and the sections' filter stay on top while the roles scroll */}
+      <div className="roles-top">
       <div className="roles-header" style={{ justifyContent: 'flex-end', gap: 10 }}>
         {hasAccess(permissions.usersAndRoles.addRoles) && (
           <button className="add-role-btn" onClick={controller.openAddDialog}>
@@ -117,22 +138,18 @@ export const Roles: React.FC = () => {
         onMove={controller.moveRole}
         hideAdd
       />
+      </div>
       {addingSection && <SectionDialog section={null} onSave={name => controller.saveSection(name)} onClose={() => setAddingSection(false)} />}
 
       {/* All the roles: each section on the side, its roles beside it (the section as tall as its rows); then the roles
           in no section. One section chosen on top: its roles alone */}
       {filter === 'all' && controller.sections.length > 0 ? (
         <div className="rsec-groups">
-          {controller.sections.map(sec => {
+          {controller.sections.map((sec, i) => {
             const its = controller.roles.filter(r => r.sectionId === sec.id);
             return (
-              <div key={sec.id} className="rsec-group">
-                <aside
-                  className={`rsec-side ${overSide === sec.id ? 'drop' : ''}`}
-                  onDragOver={e => { if (e.dataTransfer.types.includes(ROLE_DRAG_TYPE)) { e.preventDefault(); setOverSide(sec.id); } }}
-                  onDragLeave={() => setOverSide(o => (o === sec.id ? null : o))}
-                  onDrop={e => { const id = e.dataTransfer.getData(ROLE_DRAG_TYPE); setOverSide(null); if (id) { e.preventDefault(); controller.moveRole(id, sec.id); } }}
-                >
+              <div key={sec.id} className={`rsec-group tone-${i % GROUP_TONES} ${overSide === sec.id ? 'drop' : ''}`} {...dropOn(sec.id)}>
+                <aside className="rsec-side">
                   <span className="rsec-side-icon"><FolderOpen size={22} /></span>
                   <strong>{sec.name}</strong>
                   <small>{its.length} {its.length === 1 ? 'دور' : 'أدوار'}</small>
@@ -147,13 +164,8 @@ export const Roles: React.FC = () => {
           {controller.roles.some(r => !r.sectionId) && (() => {
             const none = controller.roles.filter(r => !r.sectionId);
             return (
-              <div className="rsec-group none">
-                <aside
-                  className={`rsec-side none ${overSide === '' ? 'drop' : ''}`}
-                  onDragOver={e => { if (e.dataTransfer.types.includes(ROLE_DRAG_TYPE)) { e.preventDefault(); setOverSide(''); } }}
-                  onDragLeave={() => setOverSide(o => (o === '' ? null : o))}
-                  onDrop={e => { const id = e.dataTransfer.getData(ROLE_DRAG_TYPE); setOverSide(null); if (id) { e.preventDefault(); controller.moveRole(id, ''); } }}
-                >
+              <div className={`rsec-group none ${overSide === '' ? 'drop' : ''}`} {...dropOn('')}>
+                <aside className="rsec-side none">
                   <span className="rsec-side-icon"><Layers size={22} /></span>
                   <strong>بلا قسم</strong>
                   <small>{none.length} {none.length === 1 ? 'دور' : 'أدوار'}</small>
@@ -168,6 +180,15 @@ export const Roles: React.FC = () => {
           {shown.map(roleCard)}
         </div>
       )}
+
+      <TaskSelectionBar
+        s={select}
+        tasks={shown.map(r => ({ id: Number(r.id) }))}
+        mobile={false}
+        of="roles"
+        onEdit={sectionCan.edit ? id => { const r = controller.roles.find(x => x.id === String(id)); if (r) controller.openEditDialog(r); } : undefined}
+        onDelete={sectionCan.delete ? ids => controller.deleteRoles(ids.map(String)) : undefined}
+      />
 
       <RoleDialog
         isOpen={controller.isDialogOpen}
