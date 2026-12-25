@@ -194,6 +194,14 @@ export interface GoalsPermissions {
   delete: boolean;
 }
 
+/** The loyalty and encouragement register */
+export interface HonorsPermissions {
+  view: boolean;
+  add: boolean;
+  edit: boolean;
+  delete: boolean;
+}
+
 /** Tasks: follow them (and talk with the member), give new ones and appointments, change their status / edit, delete */
 /** The home page: the tasks given to the members */
 export interface TasksPermissions {
@@ -232,6 +240,7 @@ export interface AppPermissions {
   correspondences: CorrespondencesPermissions;
   feedback: FeedbackPermissions;
   goals: GoalsPermissions;
+  honors: HonorsPermissions;
   tasks: TasksPermissions;
   appointments: AppointmentsPermissions;
   contracts: ContractsPermissions;
@@ -266,6 +275,7 @@ export const MODULE_ACTIONS: Record<PermissionModule, string[]> = {
   correspondences: ['add', 'changeStatus', 'delete'],
   feedback: ['reply', 'delete'],
   goals: ['add', 'edit', 'delete'],
+  honors: ['add', 'edit', 'delete'],
   tasks: ['add', 'voice', 'edit', 'changeStatus', 'chat', 'delete'],
   appointments: ['viewUpcoming', 'add', 'edit', 'toggle', 'delete'],
   contracts: ['add', 'edit', 'delete', 'print', 'renew'],
@@ -283,7 +293,7 @@ export const PERMISSION_DOMAINS: { key: string; label: string; modules: Permissi
   { key: 'sport', label: 'الرياضي', modules: ['teams', 'trainingSessions', 'matches', 'medical', 'travels'] },
   // The home page (the tasks) with the management; the finance page with the finance
   // The members and their discipline are part of the management: one group
-  { key: 'admin', label: 'الإدارة', modules: ['tasks', 'appointments', 'members', 'absences', 'disciplinary', 'meetings', 'decisions', 'feedback', 'goals'] },
+  { key: 'admin', label: 'الإدارة', modules: ['tasks', 'appointments', 'members', 'absences', 'disciplinary', 'meetings', 'decisions', 'feedback', 'goals', 'honors'] },
   { key: 'finance', label: 'المالية', modules: ['dashboard', 'contracts', 'payments', 'funds', 'debts', 'reports'] },
   { key: 'equipment', label: 'العتاد', modules: ['equipment', 'equipmentOperations'] },
   { key: 'system', label: 'إدارة النظام', modules: ['usersAndRoles'] },

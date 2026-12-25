@@ -8,6 +8,8 @@ export interface EvaluationRecord {
   season: string;
   period: string;
   evalDate: string;
+  /** Anyone but a supervisor: edited or deleted until then only (ms); null: no limit */
+  editable_until?: number | null;
   totalScore: number;
   recommendation: string;
   /** A monthly evaluation: the month it is about (its first and last day) */
@@ -63,6 +65,7 @@ export class EvaluationsData {
           season: item.sports_season || item.season || '',
           period: item.evaluation_type || item.evaluationType || '',
           evalDate: item.createdAt || item.evaluation_date || item.periodStart || '',
+          editable_until: item.editableUntil ?? null,
           fromDate: item.periodStart || item.period_start || '',
           toDate: item.periodEnd || item.period_end || '',
           totalScore: item.total_score || item.totalScore || 0,
@@ -88,6 +91,7 @@ export class EvaluationsData {
           season: item.sports_season || item.season || '',
           period: item.evaluation_type || item.evaluationType || '',
           evalDate: item.createdAt || item.evaluation_date || item.periodStart || '',
+          editable_until: item.editableUntil ?? null,
           fromDate: item.periodStart || item.period_start || '',
           toDate: item.periodEnd || item.period_end || '',
           totalScore: item.total_score || item.totalScore || 0,
@@ -152,6 +156,7 @@ export class EvaluationsData {
           season: item.sports_season || item.season || '',
           period: item.evaluation_type || item.evaluationType || '',
           evalDate: item.createdAt || item.evaluation_date || item.periodStart || '',
+          editable_until: item.editableUntil ?? null,
           fromDate: item.periodStart || item.period_start || '',
           toDate: item.periodEnd || item.period_end || '',
           totalScore: item.total_score || item.totalScore || 0,

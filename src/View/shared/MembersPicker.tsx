@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Search, X, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Search, X, type LucideIcon } from 'lucide-react';
 import type { PickUser } from './FormBits';
 import './MembersPicker.css';
 
@@ -33,7 +33,6 @@ export const MembersPicker: React.FC<{
   const shown = users.filter(u => !q.trim() || u.name.toLowerCase().includes(q.trim().toLowerCase()));
   const all = users.length > 0 && chosen.length === users.length;
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter(v => v !== id) : [...value, id]);
-  const initial = (name: string) => name.trim().charAt(0) || '؟';
 
   return (
     <div className="tk-field mp" ref={box}>
@@ -80,8 +79,7 @@ export const MembersPicker: React.FC<{
               const on = value.includes(String(u.id));
               return (
                 <button key={u.id} type="button" role="option" aria-selected={on} className={`mp-member ${on ? 'on' : ''}`} onClick={() => toggle(String(u.id))}>
-                  <span className="mp-avatar">{on ? <Check size={14} strokeWidth={3} /> : initial(u.name)}</span>
-                  <span className="mp-name">{u.name}</span>
+                  <span className="mp-name" title={u.name}>{u.name}</span>
                 </button>
               );
             })}

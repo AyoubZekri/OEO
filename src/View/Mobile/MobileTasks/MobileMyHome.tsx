@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { ClipboardList, RefreshCw, Archive } from 'lucide-react';
+import { ClipboardList, RefreshCw, Archive, Plus } from 'lucide-react';
 import { MobileAppBar } from '../widgets/MobileAppBar';
 import { PageLoader } from '../../shared/PageLoader';
 import type { MobileRowMenuItem } from '../widgets/MobileRowMenu';
 import type { useMyTasks } from '../../Screen/Tasks/useTasks';
 import { filterTasks, homeTasks, onHome, presentStatusFilters, type Task } from '../../Screen/Tasks/taskUtils';
-import { MobileHomeTaskCard, MobileTaskRow } from './MobileTaskRow';
+import { MobileHomeTaskCard } from './MobileTaskRow';
 import { MobileTaskFilters, type TaskFilterState } from './MobileTaskFilters';
 import '../../shared/kit.css';
 import '../../Screen/Travels/Travels.css';
@@ -26,7 +26,9 @@ export const MobileMyHome: React.FC<{
   overlays: React.ReactNode;
   /** The conversation, from its own button on each card */
   onChat: (t: Task) => void;
-}> = ({ c, now, menu, overlays, onChat }) => {
+  /** A new task for myself */
+  onAdd: () => void;
+}> = ({ c, now, menu, overlays, onChat, onAdd }) => {
   const [archiveShownCount, setArchiveShownCount] = useState(ARCHIVE_PAGE);
   const [filters, setFilters] = useState<TaskFilterState>({ query: '', status: '', kind: '', nature: '' });
 
@@ -62,7 +64,7 @@ export const MobileMyHome: React.FC<{
                 <h3 className="tsk-sec-head">
                   <span className="tsk-sec-icon"><Archive size={16} /></span>المنجزة والملغاة<b>{archive.length}</b>
                 </h3>
-                <div className="tsk-mlist">{archiveShown.map(t => <MobileTaskRow key={t.id} task={t} onOpen={c.openTask} mine menu={menu(t)} onChat={onChat} />)}</div>
+                <div className="tsk-hcards">{archiveShown.map(t => <MobileHomeTaskCard key={t.id} task={t} onOpen={c.openTask} menu={menu(t)} mine onChat={onChat} />)}</div>
                 {archive.length > archiveShown.length && (
                   <button type="button" className="tk-more" onClick={() => setArchiveShownCount(n => n + ARCHIVE_PAGE)}>عرض المزيد ({archive.length - archiveShown.length})</button>
                 )}
@@ -70,6 +72,10 @@ export const MobileMyHome: React.FC<{
             )}
           </div>
         )}
+
+      <button type="button" className="tk-fab" onClick={onAdd} aria-label="مهمة جديدة">
+        <Plus size={22} strokeWidth={2.5} />
+      </button>
 
       {overlays}
     </div>

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Plus, ClipboardList, RefreshCw, Mic, Archive } from 'lucide-react';
+import { Plus, ClipboardList, RefreshCw, Mic, Archive, CalendarClock } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Approutes } from '../../../core/constant/routes';
 import { useIsMobile } from '../../../core/functions/useIsMobile';
 import { Pagination } from '../../widget/Pagination';
 import { CustomDropdown } from '../../widget/CustomDropdown';
@@ -18,6 +20,9 @@ import '../Travels/Travels.css';
 import '../Debts/Debts.css';
 import './Tasks.css';
 import { StateIcon } from '../../widget/StateIcon';
+import { AddedTodayBar, AddedTodayChip } from './parts/AddedToday';
+import { useAddedToday } from './parts/useAddedToday';
+import { AppointmentTable } from './parts/AppointmentTable';
 
 const ARCHIVE_PAGE = 10;
 
@@ -35,12 +40,15 @@ export const HomeTasks: React.FC = () => {
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('');
   const [nature, setNature] = useState('');
-  const { menu, overlays, chat } = useTaskActions(c, isMobile, true);
+  const { menu, overlays, chat, share } = useTaskActions(c, isMobile, true);
   // Hold a row to select it, then click the others: deleted together
   // Edit (one selected) and delete are in the selection bar, not in ⋮
   const select = useTaskSelection(c.can('delete') || c.can('edit'));
+  // «اليوم»: the tasks and appointments added today, then back to the page as it was
+  const added = useAddedToday(c.tasks);
+  const navigate = useNavigate();
 
-  if (isMobile) return <MobileHomeTasks c={c} />;
+  if (isMobile) return <MobileHomeTasks c={c} added={added} />;
 
   // Only what the home page shows (an appointment's task from its alert time on), counted and filtered
   const shown = onHome(c.tasks, now);
@@ -84,10 +92,39 @@ export const HomeTasks: React.FC = () => {
       </div>
     );
 
+  if (added.open) {
+    const { tasks: todayTasks, appointments, templates } = added.list;
+    return (
+      <div className="tk-page tk-scope">
+        <div className="tk-actions-row tsk-sticky"><AddedTodayBar a={added} /></div>
+        <div className="tsk-sections tsk-today">
+          <section className="tsk-sec">
+            <h3 className="tsk-sec-head tone-blue">
+              <span className="tsk-sec-icon"><ClipboardList size={16} /></span>المهام<b>{todayTasks.length}</b>
+            </h3>
+            {todayTasks.length
+              ? <div className="table-pagination-wrapper"><TaskTable tasks={todayTasks} onOpen={c.openTask} menu={menu} tint onChat={chat} /></div>
+              : <StateIcon />}
+          </section>
+          <section className="tsk-sec">
+            <h3 className="tsk-sec-head tone-orange">
+              <span className="tsk-sec-icon"><CalendarClock size={16} /></span>المواعيد<b>{appointments.length + templates.length}</b>
+            </h3>
+            {appointments.length > 0 && <div className="table-pagination-wrapper"><TaskTable tasks={appointments} onOpen={c.openTask} menu={menu} tint onChat={chat} /></div>}
+            {templates.length > 0 && <div className="table-pagination-wrapper"><AppointmentTable templates={templates} onView={() => navigate(Approutes.Tasks)} /></div>}
+            {!appointments.length && !templates.length && <StateIcon />}
+          </section>
+        </div>
+        {overlays}
+      </div>
+    );
+  }
+
   return (
     <div className="tk-page tk-scope">
       {/* The buttons and the filters stay on top while the tasks scroll */}
       <div className="tk-actions-row tsk-sticky">
+        <AddedTodayChip a={added} />
         <TopbarSearch value={query} onChange={v => { setQuery(v); setArchivePage(1); }} placeholder="بحث بالمهمة، التفاصيل، المكلّف أو التاريخ..." />
         {/* The filters, named as the home page says them: «الإنجاز» (status), «المهمة» (kind), «التنفيذ» (nature) */}
         <CustomDropdown
@@ -110,7 +147,7 @@ export const HomeTasks: React.FC = () => {
       </div>
 
       {content}
-      <TaskSelectionBar s={select} tasks={[...live, ...archiveShown]} mobile={false} onEdit={c.can('edit') ? id => { const t = c.tasks.find(x => x.id === id); if (t) c.openForm({ task: t }); } : undefined} onDelete={c.can('delete') ? c.removeMany : undefined} />
+      <TaskSelectionBar s={select} tasks={[...live, ...archiveShown]} mobile={false} onSend={share} onEdit={c.can('edit') ? id => { const t = c.tasks.find(x => x.id === id); if (t) c.openForm({ task: t }); } : undefined} onDelete={c.can('delete') ? c.removeMany : undefined} />
       {overlays}
     </div>
   );

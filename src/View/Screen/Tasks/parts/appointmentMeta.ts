@@ -1,4 +1,5 @@
 import { Eye, Pencil, Trash2, Power, PowerOff } from 'lucide-react';
+import { editableNow } from '../../../../core/functions/editWindow';
 import type { ActionsMenuItem } from '../../../widget/ActionsMenu';
 import { EVENT_META, isDated, ONCE_ICON, ONCE_LABEL, PERIODIC_ICON, SINGLE_ICON, SINGLE_LABEL, scheduleText, type TaskTemplate } from '../taskUtils';
 
@@ -35,8 +36,8 @@ export const appointmentMenu = (
   const on = t.status === 'active';
   return [
     ...(onView ? [{ key: 'view', label: 'تفاصيل', icon: Eye, color: '#10b981', onClick: () => onView(t) }] : []),
-    ...(onEdit ? [{ key: 'edit', label: 'تعديل', icon: Pencil, color: '#3b82f6', onClick: () => onEdit(t) }] : []),
+    ...(onEdit && editableNow(t) ? [{ key: 'edit', label: 'تعديل', icon: Pencil, color: '#3b82f6', onClick: () => onEdit(t) }] : []),
     ...(onToggle ? [{ key: 'toggle', label: on ? 'إيقاف' : 'تشغيل', icon: on ? PowerOff : Power, color: on ? '#f59e0b' : '#10b981', onClick: () => onToggle(t) }] : []),
-    ...(onDelete ? [{ key: 'delete', label: 'حذف', icon: Trash2, danger: true, onClick: () => onDelete(t) }] : []),
+    ...(onDelete && editableNow(t) ? [{ key: 'delete', label: 'حذف', icon: Trash2, danger: true, onClick: () => onDelete(t) }] : []),
   ];
 };

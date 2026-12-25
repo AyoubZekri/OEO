@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { TasksAdmin } from '../useTasks';
-import { eventLink, type Task } from '../taskUtils';
+import { eventLink, shortTitle, type Task } from '../taskUtils';
 import { TaskForm } from './TaskForm';
 import { VoiceTaskForm } from './VoiceTaskForm';
 import { TaskChatDialog, TaskDetails, TaskStatusDialog } from './TaskDetails';
 import { taskMenu } from './taskMenu';
+import { TaskShareDialog } from './TaskShare';
 import { DeleteConfirm } from '../../../shared/DeleteConfirm';
 
 /**
@@ -19,6 +20,7 @@ export const useTaskActions = (c: TasksAdmin, mobile: boolean, withSelection = f
   const [toDelete, setToDelete] = useState<Task | null>(null);
   const [chatId, setChatId] = useState<number | null>(null);
   const [statusId, setStatusId] = useState<number | null>(null);
+  const [sharing, setSharing] = useState<Task[] | null>(null);
   const chatTask = chatId ? c.tasks.find(t => t.id === chatId) : undefined;
   const statusTask = statusId ? c.tasks.find(t => t.id === statusId) : undefined;
 
@@ -28,6 +30,7 @@ export const useTaskActions = (c: TasksAdmin, mobile: boolean, withSelection = f
     status: c.can('changeStatus') ? x => setStatusId(x.id) : undefined,
     edit: !withSelection && c.can('edit') ? x => c.openForm({ task: x }) : undefined,
     remove: !withSelection && c.can('delete') ? setToDelete : undefined,
+    share: x => setSharing([x]),
   });
 
   const overlays = (
@@ -45,10 +48,11 @@ export const useTaskActions = (c: TasksAdmin, mobile: boolean, withSelection = f
       {c.form && (c.form.voice
         ? <VoiceTaskForm c={c} task={c.form.task} mobile={mobile} />
         : <TaskForm c={c} task={c.form.task} mobile={mobile} />)}
+      {sharing && <TaskShareDialog tasks={sharing} mobile={mobile} onClose={() => setSharing(null)} />}
       {toDelete && (
         <DeleteConfirm
           title="حذف المهمة؟"
-          name={toDelete.title}
+          name={shortTitle(toDelete.title)}
           onConfirm={() => c.remove(toDelete.id, false)}
           onClose={() => setToDelete(null)}
         />
@@ -59,5 +63,8 @@ export const useTaskActions = (c: TasksAdmin, mobile: boolean, withSelection = f
   // The conversation, opened from its own button on a card / row
   const chat = c.can('chat') ? (t: Task) => setChatId(t.id) : undefined;
 
-  return { menu, overlays, chat };
+  // «إرسال» for several (the selection bar's)
+  const share = (ids: number[]) => setSharing(c.tasks.filter(t => ids.includes(t.id)));
+
+  return { menu, overlays, chat, share };
 };

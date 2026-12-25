@@ -81,6 +81,8 @@ export interface TaskPayload {
   assignee_id: number;
   /** Every member chosen: one task for all of them (the first is assignee_id) */
   assignee_ids?: number[];
+  /** «مهمة خاصة»: its members, who gave it and the supervisors only */
+  is_private?: boolean;
   alert_at?: string | null;
   due_at?: string | null;
   schedule?: 'event' | 'periodic' | 'once' | 'single';
@@ -92,6 +94,8 @@ export interface TaskPayload {
   due_offset?: number;
   /** A voice note's recording (sent with it as a file) */
   audio?: Blob | null;
+  /** A voice appointment («موعد»): its date and time ("Y-m-d H:i") */
+  appointment_at?: string | null;
 }
 
 /** With a recording: sent as a form (the file and the fields); otherwise as JSON */
@@ -232,16 +236,29 @@ export const useTasksAdmin = (list: 'tasks' | 'templates' | 'upcoming') => {
 };
 export type TasksAdmin = ReturnType<typeof useTasksAdmin>;
 
-/** Personal space: the tasks given to me */
+/**
+ * Personal space: the tasks given to me — and, without the rights, the tasks and appointments I add for myself alone
+ * (edited or deleted in the ten minutes after, as anyone's)
+ */
 export const useMyTasks = () => {
+  const auth = useAuth().user;
   const [tasks, setTasks] = useState<Task[]>([]);
+  // My own appointments (added for myself)
+  const [templates, setTemplates] = useState<TaskTemplate[]>([]);
+  const [form, setForm] = useState<{ task?: Task; template?: TaskTemplate; appointment?: boolean } | null>(null);
+  // Who a task of mine is given to: me alone
+  const users: TaskUser[] = auth ? [{ id: Number(auth.id), name: auth.name || '' }] : [];
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     try {
-      const res = await client.get('/tasks/mine');
+      const [res, own] = await Promise.all([
+        client.get('/tasks/mine'),
+        client.get('/tasks/templates', { params: { mine: 1 } }).catch(() => null),
+      ]);
       setTasks(listOf<Task>(res.data));
+      if (own) setTemplates(listOf<TaskTemplate>(own.data));
       setError('');
     } catch (e) {
       setError(errorText(e, 'تعذر تحميل مهامي'));
@@ -268,8 +285,40 @@ export const useMyTasks = () => {
     client.post('/tasks/seen', { id: openedId }).catch(() => undefined);
   }, [openedId]);
 
-  return { tasks, loading, error, reload: load, opened: details.opened, openTask: details.open, closeTask: details.close, replace };
+  /** Mine: added, then the lists again (an appointment may have made its first task) */
+  const save = async (data: TaskPayload) => {
+    try {
+      await client.post(data.id ? '/tasks/update' : '/tasks/create', body(data));
+    } catch (e) {
+      throw new Error(errorText(e, 'تعذر حفظ المهمة'), { cause: e });
+    }
+    setForm(null);
+    await load();
+  };
+
+  const remove = async (id: number, isTemplate: boolean) => {
+    try {
+      await client.post('/tasks/delete', { id });
+      if (isTemplate) setTemplates(list => list.filter(x => x.id !== id));
+      else {
+        setTasks(list => list.filter(x => x.id !== id));
+        details.close();
+      }
+    } catch (e) {
+      showAlert(errorText(e, 'تعذر الحذف'));
+    }
+  };
+
+  return {
+    tasks, templates, users, loading, error, reload: load, opened: details.opened, openTask: details.open, closeTask: details.close, replace,
+    // For myself only: a task or an appointment (the form's kinds)
+    can: (action: string) => action === 'add',
+    canAppointments: (action: string) => action === 'add',
+    form, openForm: (what: { task?: Task; template?: TaskTemplate; appointment?: boolean } = {}) => setForm(what), closeForm: () => setForm(null),
+    save, remove,
+  };
 };
+export type MyTasks = ReturnType<typeof useMyTasks>;
 
 /** An open chat checks its number this often (seconds: 2 while looked at, 15 in the background) */
 const CHAT_TICK_MS = 2000;
@@ -295,17 +344,13 @@ export const useTaskChat = (taskId: number, onTask: (t: Task) => void) => {
   useLayoutEffect(() => { onTaskRef.current = onTask; });
   const me = useAuth().user?.id || '';
 
-  /** The messages after the last one here (all of them the first time) */
+  /** The conversation as it is now (a message edited or deleted follows too); mine still on their way stay at the end */
   const fetchNew = useCallback(async () => {
     try {
-      const res = await client.get('/tasks/messages', { params: { id: taskId, ...(lastId.current ? { after: lastId.current } : {}) } });
+      const res = await client.get('/tasks/messages', { params: { id: taskId } });
       const fresh = listOf<TaskMessage>(res.data);
-      if (fresh.length) {
-        lastId.current = Math.max(lastId.current, ...fresh.map(m => m.id));
-        setMessages(list => [...list.filter(m => m.id < 0 || !fresh.some(f => f.id === m.id)), ...fresh]
-          // Mine still on their way stay at the end
-          .sort((a, b) => Number(a.id < 0) - Number(b.id < 0) || a.id - b.id));
-      }
+      if (fresh.length) lastId.current = Math.max(lastId.current, ...fresh.map(m => m.id));
+      setMessages(list => [...fresh, ...list.filter(m => m.id < 0)]);
       if (typeof res.data?.version === 'number') version.current = res.data.version;
       setSeenTs(res.data?.seen_ts ?? null);
       if (res.data?.task) onTaskRef.current(res.data.task as Task);
@@ -384,11 +429,57 @@ export const useTaskChat = (taskId: number, onTask: (t: Task) => void) => {
     deliver(tempId, body);
   };
 
+  /** A voice message: shown at once (its recording playable here), saved in the background */
+  const sendVoice = async (audio: Blob, wave: number[] = []) => {
+    const tempId = -Date.now();
+    const local = URL.createObjectURL(audio);
+    setMessages(list => [...list, {
+      id: tempId, body: null, audio_url: local, wave, status: null, by: null, mine: true, from_assignee: false, at: new Date().toISOString(), ts: Date.now(), pending: true,
+    }]);
+    const form = new FormData();
+    form.append('id', String(taskId));
+    const ext = audio.type.includes('mp4') ? 'm4a' : audio.type.includes('ogg') ? 'ogg' : audio.type.includes('wav') ? 'wav' : 'webm';
+    form.append('audio', audio, `voice.${ext}`);
+    if (wave.length) form.append('wave', JSON.stringify(wave));
+    try {
+      const res = await client.post('/tasks/messages/send', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const saved = res.data.data as TaskMessage;
+      lastId.current = Math.max(lastId.current, saved.id);
+      setMessages(list => [...list.filter(m => m.id !== tempId && m.id !== saved.id), saved].sort((a, b) => Number(a.id < 0) - Number(b.id < 0) || a.id - b.id));
+    } catch (e) {
+      setMessages(list => list.filter(m => m.id !== tempId));
+      showAlert(errorText(e, 'تعذر إرسال الرسالة الصوتية'));
+    }
+  };
+
+  /** Mine, its text changed (shown at once) */
+  const editMessage = async (m: TaskMessage, body: string) => {
+    const before = m.body;
+    setMessages(list => list.map(x => (x.id === m.id ? { ...x, body, edited: true } : x)));
+    try {
+      await client.post('/tasks/messages/update', { id: m.id, body });
+    } catch (e) {
+      setMessages(list => list.map(x => (x.id === m.id ? { ...x, body: before, edited: m.edited } : x)));
+      showAlert(errorText(e, 'تعذر تعديل الرسالة'));
+    }
+  };
+
+  /** Mine, gone for everyone */
+  const deleteMessage = async (m: TaskMessage) => {
+    setMessages(list => list.filter(x => x.id !== m.id));
+    try {
+      await client.post('/tasks/messages/delete', { id: m.id });
+    } catch (e) {
+      setMessages(list => [...list, m].sort((a, b) => Number(a.id < 0) - Number(b.id < 0) || a.id - b.id));
+      showAlert(errorText(e, 'تعذر حذف الرسالة'));
+    }
+  };
+
   /** A message that did not go: again */
   const retry = (m: TaskMessage) => {
     setMessages(list => list.map(x => (x.id === m.id ? { ...x, pending: true, failed: false } : x)));
     deliver(m.id, m.body || '');
   };
 
-  return { messages, loading, send, retry, seenTs, reload: fetchNew };
+  return { messages, loading, send, sendVoice, editMessage, deleteMessage, retry, seenTs, reload: fetchNew };
 };

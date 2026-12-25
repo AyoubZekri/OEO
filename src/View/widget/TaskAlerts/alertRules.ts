@@ -8,6 +8,7 @@ import type { Meeting } from '../../Screen/Meetings/meeting_model';
 import type { Travel } from '../../Screen/Travels/travelUtils';
 import type { PlayerMedicalRecord } from '../../Screen/Medical/medical_model';
 import type { Debt } from '../../Screen/Debts/debtUtils';
+import { KIND_META as HONOR_KIND, type Honor } from '../../Screen/Honors/honorUtils';
 import { typeMeta as feedbackType, type Feedback } from '../../Screen/Feedback/feedbackUtils';
 import { dueText as taskDueText, isOpen as taskOpen, STATUS_META as TASK_STATUS, type EventType, type Task } from '../../Screen/Tasks/taskUtils';
 import { moneyText } from '../../Mobile/MobileContracts/contractUtils';
@@ -51,12 +52,14 @@ export type MedicalAlertKind = 'med_new' | 'med_stage' | 'med_recovered' | 'med_
   | 'mgr_med_exam' | 'mgr_med_exam_late' | 'mgr_med_initial' | 'mgr_med_return';
 /** Debts (loans and purchases on credit) not fully paid: the repayment date near, today, passed */
 export type DebtAlertKind = 'debt_soon' | 'debt_due' | 'debt_late';
+/** The loyalty and encouragement register: an honour given tomorrow */
+export type HonorAlertKind = 'honor_soon';
 /** Members' opinions: a reply to mine; new ones and ones still without a reply (management) */
 export type FeedbackAlertKind = 'fb_replied' | 'mgr_fb_new' | 'mgr_fb_waiting';
 /** Tasks: given to me (new, its alert time, deadline near, late, a message / a status change); the management: late, a message from the member */
 export type TaskAlertKind = 'task_new' | 'task_alert' | 'task_due' | 'task_late' | 'task_msg'
   | 'mgr_task_alert' | 'mgr_task_due' | 'mgr_task_urgent' | 'mgr_task_late' | 'mgr_task_msg';
-export type AlertKind = TaskAlertKind | FeedbackAlertKind | DebtAlertKind | DisciplinaryAlertKind | TrainingAlertKind | MatchAlertKind | AbsenceAlertKind | MeetingAlertKind | TravelAlertKind | MedicalAlertKind;
+export type AlertKind = TaskAlertKind | FeedbackAlertKind | DebtAlertKind | HonorAlertKind | DisciplinaryAlertKind | TrainingAlertKind | MatchAlertKind | AbsenceAlertKind | MeetingAlertKind | TravelAlertKind | MedicalAlertKind;
 
 export interface AppAlert {
   /** Changes when the reason or the deadline changes, so a new alert reopens a minimized stack */
@@ -82,6 +85,7 @@ export interface AppAlert {
     | { type: 'travel'; id: number; space: 'personal' | 'management' }
     | { type: 'medical'; id: number; space: 'personal' | 'management' }
     | { type: 'debt'; id: number; kind: 'loan' | 'purchase' }
+    | { type: 'honor'; id: number }
     | { type: 'feedback'; id: number; space: 'personal' | 'management' }
     | { type: 'task'; id: number; space: 'personal' | 'management' };
   /** Something that happened (created, decided, replied): opening it marks it seen. Otherwise it stays while its reason holds */
@@ -1230,6 +1234,18 @@ export const debtAlerts = (debts: Debt[], now = Date.now()): AppAlert[] => debts
   .sort((a, b) => a.days - b.days)
   .map(x => x.alert);
 
+/** An honour is recalled the day before (its own day, or its meeting's), from this hour */
+const HONOR_HOUR = 8;
+
+/** Tomorrow's honours, for who sees the register (never the one honoured). A new day is a new alert */
+export const honorAlerts = (honors: Honor[], now = Date.now()): AppAlert[] => honors
+  .filter(h => !h.mine && new Date(now).getHours() >= HONOR_HOUR && daysTo(h.date, now) === 1)
+  .map(h => ({
+    key: `honor:soon:${h.id}:${h.date}`, kind: 'honor_soon', heading: h.name, title: 'تكريم غداً',
+    detail: [HONOR_KIND[h.kind].label, clip(h.appreciation), h.meeting ? `في اجتماع: ${h.meeting.topic}` : ''].filter(Boolean).join(' · '),
+    tone: 'violet', target: { type: 'honor', id: h.id },
+  }));
+
 /** A member's opinion still without a reply is recalled to the management after this many days */
 export const FEEDBACK_WAITING_DAYS = 3;
 
@@ -1307,7 +1323,8 @@ const appointmentAlert = (t: Task, now: number) => {
   const due = parseDate(t.due_at);
   const today = new Date(now);
   const onTheDay = Boolean(due && due.toDateString() === today.toDateString());
-  const text = t.source === 'once' ? { near: 'اقتراب البرنامج', now: 'اليوم البرنامج' }
+  const text = t.appointment ? { near: 'اقترب موعد', now: 'اليوم موعد' }
+    : t.source === 'once' ? { near: 'اقتراب البرنامج', now: 'اليوم البرنامج' }
     : t.source === 'single' ? { near: 'اقتراب موعد', now: 'اليوم موعد' }
     : t.source && t.source !== 'periodic' ? APPOINTMENT_TEXT[t.source] : null;
   return { onTheDay, title: text ? (onTheDay ? text.now : text.near) : 'حان موعد مهمة' };
@@ -1326,14 +1343,15 @@ export const myTaskAlerts = (tasks: Task[], now = Date.now()): AppAlert[] => tas
     const alertAt = parseDate(t.alert_at)?.getTime() ?? null;
     const when = t.due_at ? `آخر أجل: ${t.due_at.replace(/-/g, '/')}` : 'بدون أجل';
     if (due !== null && due < now) {
-      out.push({ key: `task:late:${t.id}:${t.due_at}`, kind: 'task_late', heading: t.title, title: 'تأخرت مهمة', detail: taskDueText(t), tone: 'red', target });
+      out.push({ key: `task:late:${t.id}:${t.due_at}`, kind: 'task_late', heading: t.title, title: t.appointment ? 'فات الموعد' : 'تأخرت مهمة', detail: taskDueText(t), tone: 'red', target });
     } else if (!t.seen) {
       out.push({
         key: `task:new:${t.id}`, kind: 'task_new', heading: t.title,
         title: urgent ? 'مهمة عاجلة أُسندت إليك' : 'مهمة جديدة أُسندت إليك',
         detail: `${t.created_by ? `من ${t.created_by} · ` : ''}${t.event_label || when}`, tone: urgent ? 'red' : 'blue', target,
       });
-    } else if (due !== null && due - now <= TASK_DUE_SOON_MS) {
+    } else if (!t.appointment && due !== null && due - now <= TASK_DUE_SOON_MS) {
+      // A voice appointment: its own reminders instead (24 hours and one hour before)
       out.push({ key: `task:due:${t.id}:${t.due_at}`, kind: 'task_due', heading: t.title, title: 'اقترب آخر أجل مهمة', detail: taskDueText(t), tone: 'amber', target });
     } else if (alertAt !== null && alertAt <= now) {
       const { onTheDay, title } = appointmentAlert(t, now);
@@ -1372,14 +1390,14 @@ export const managerTaskAlerts = (tasks: Task[], me: string | number | undefined
     const given = t.assignee ? who : 'بلا مكلّف';
     if (taskOpen(t)) {
       if (due !== null && due < now) {
-        out.push({ key: `mtask:late:${t.id}:${t.due_at}`, kind: 'mgr_task_late', heading: t.title, title: 'مهمة متأخرة', detail: `${given} · ${taskDueText(t)}`, tone: 'red', target });
-      } else if (t.kind === 'scheduled' && alertAt !== null && alertAt <= now) {
+        out.push({ key: `mtask:late:${t.id}:${t.due_at}`, kind: 'mgr_task_late', heading: t.title, title: t.appointment ? 'فات الموعد' : 'مهمة متأخرة', detail: `${given} · ${taskDueText(t)}`, tone: 'red', target });
+      } else if ((t.kind === 'scheduled' || t.appointment) && alertAt !== null && alertAt <= now) {
         const { onTheDay, title } = appointmentAlert(t, now);
         out.push({
           key: `mtask:alert:${t.id}:${t.alert_at}:${onTheDay ? 'day' : 'near'}`, kind: 'mgr_task_alert', heading: t.title, title,
           detail: `${t.event_label ? `${t.event_label} · ` : ''}${given}`, tone: onTheDay ? 'red' : 'violet', target,
         });
-      } else if (due !== null && due - now <= TASK_DUE_SOON_MS) {
+      } else if (!t.appointment && due !== null && due - now <= TASK_DUE_SOON_MS) {
         out.push({ key: `mtask:due:${t.id}:${t.due_at}`, kind: 'mgr_task_due', heading: t.title, title: 'اقترب آخر أجل مهمة', detail: `${given} · ${taskDueText(t)}`, tone: 'amber', target });
       }
       if (t.kind === 'urgent' && t.assignee && !t.seen) {

@@ -46,6 +46,7 @@ import { MyMedical } from './View/Screen/Personal/MyMedical';
 import { MyFeedback } from './View/Screen/Feedback/MyFeedback';
 import { FeedbackAdmin } from './View/Screen/Feedback/FeedbackAdmin';
 import { Goals } from './View/Screen/Goals/Goals';
+import { Honors } from './View/Screen/Honors/Honors';
 import { TasksHome } from './View/Screen/Tasks/TasksHome';
 import { HomeTasks } from './View/Screen/Tasks/HomeTasks';
 import { useCan } from './core/functions/useCan';
@@ -59,7 +60,7 @@ import './App.css';
 import { DocViewerHost } from './View/widget/DocViewer';
 
 // Pages that draw their own app bar on phones, so the Topbar is hidden there
-const MOBILE_APPBAR_PAGES = ['/', Approutes.Operations, Approutes.Members, Approutes.More, Approutes.Disciplinary, Approutes.Teams, Approutes.Clubs, Approutes.TrainingSessions, Approutes.Matches, Approutes.Meetings, Approutes.Decisions, Approutes.MedicalRecords, Approutes.Contracts, Approutes.Payments, Approutes.Funds, Approutes.Debts, Approutes.Reports, Approutes.Equipment, Approutes.EquipmentOperations, Approutes.Roles, Approutes.Users, Approutes.AbsenceRequests, Approutes.Travels, Approutes.MyDisciplinary, Approutes.MyTrainingSessions, Approutes.MyMatches, Approutes.MyAbsences, Approutes.MyMeetings, Approutes.MyTravels, Approutes.MyMedical, Approutes.MyFeedback, Approutes.Feedback, Approutes.Goals, Approutes.MyTasks, Approutes.Tasks, Approutes.Finance];
+const MOBILE_APPBAR_PAGES = ['/', Approutes.Operations, Approutes.Members, Approutes.More, Approutes.Disciplinary, Approutes.Teams, Approutes.Clubs, Approutes.TrainingSessions, Approutes.Matches, Approutes.Meetings, Approutes.Decisions, Approutes.MedicalRecords, Approutes.Contracts, Approutes.Payments, Approutes.Funds, Approutes.Debts, Approutes.Reports, Approutes.Equipment, Approutes.EquipmentOperations, Approutes.Roles, Approutes.Users, Approutes.AbsenceRequests, Approutes.Travels, Approutes.MyDisciplinary, Approutes.MyTrainingSessions, Approutes.MyMatches, Approutes.MyAbsences, Approutes.MyMeetings, Approutes.MyTravels, Approutes.MyMedical, Approutes.MyFeedback, Approutes.Feedback, Approutes.Goals, Approutes.Honors, Approutes.MyTasks, Approutes.Tasks, Approutes.Finance];
 
 /**
  * The management's home page (the personal space has none): with the tasks permission, every task whose time came —
@@ -188,6 +189,7 @@ const AppLayout: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
             <Route path={Approutes.Travels} element={<TravelsRoute />} />
             <Route path={Approutes.Feedback} element={<FeedbackRoute />} />
             <Route path={Approutes.Goals} element={<RequirePermission module="goals"><Goals /></RequirePermission>} />
+            <Route path={Approutes.Honors} element={<RequirePermission module="honors"><Honors /></RequirePermission>} />
             {/* Phone-only pages: widening the screen sends the user to the desktop home */}
             <Route path={Approutes.Operations} element={isMobile ? <Operations /> : <Navigate to="/" replace />} />
             <Route path={Approutes.More} element={isMobile ? <MobileMore controller={controller} /> : <Navigate to="/" replace />} />

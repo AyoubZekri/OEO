@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Search, Moon, Sun, ChevronLeft, BookOpen, Scale, Shield, Calendar, FileWarning, Trophy, Stethoscope, FileText, Banknote, Wallet, BarChart3, Briefcase, Gavel, Package, ArrowLeftRight, KeyRound, UserCog, Shirt, Bus, Landmark, CalendarX2, LogOut, MessageSquare, ClipboardList, PieChart, Target,
+  Search, Moon, Sun, ChevronLeft, BookOpen, Scale, Shield, Calendar, FileWarning, Trophy, Stethoscope, FileText, Banknote, Wallet, BarChart3, Briefcase, Gavel, Package, ArrowLeftRight, KeyRound, UserCog, Shirt, Bus, Landmark, CalendarX2, LogOut, MessageSquare, ClipboardList, PieChart, Target, Award,
 } from 'lucide-react';
 import '../../Screen/Personal/Personal.css';
 import { useAuth } from '../../../core/context/AuthContext';
@@ -42,6 +42,7 @@ const PAGE_GROUP: Record<string, string> = {
   MeetingsGroup: 'الإدارة العامة',
   AbsencesGroup: 'الإدارة العامة',
   DisciplinaryGroup: 'الإدارة العامة',
+  Honors: 'الإدارة العامة',
   MedicalGroup: 'النشاط الرياضي',
   EquipmentGroup: 'النشاط الرياضي',
   TrainingSessions: 'النشاط الرياضي',
@@ -90,6 +91,7 @@ const PAGE_STYLE: Record<string, { icon: IconType; color: string }> = {
   Tasks: { icon: ClipboardList, color: '#f97316' },
   Feedback: { icon: MessageSquare, color: '#14b8a6' },
   Goals: { icon: Target, color: '#8b5cf6' },
+  Honors: { icon: Award, color: '#f59e0b' },
   Meetings: { icon: Briefcase, color: '#0ea5e9' },
   Decisions: { icon: Gavel, color: '#8b5cf6' },
   Equipment: { icon: Package, color: '#f59e0b' },

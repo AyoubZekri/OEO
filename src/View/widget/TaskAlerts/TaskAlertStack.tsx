@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlarmClock, Hourglass, ChevronLeft, ChevronDown, Bell, X, Scale, MessageSquare, Gavel, CalendarClock, FileSignature, Dumbbell, Radio, CalendarCheck, CalendarPlus, CalendarCog, CalendarX, Trophy, Megaphone, Flag, PauseCircle, UserPlus, LayoutGrid, ClipboardCheck, Star, FileText, CalendarX2, BadgeCheck, XCircle, Inbox, TimerOff, ShieldCheck, Plane, Repeat2, UserMinus, Briefcase, MessageSquarePlus, ClipboardX, Timer, CalendarSync, UserX, Bus, Navigation, Crown, Users as UsersIcon, HeartPulse, Stethoscope, Activity, HeartHandshake, UserCheck, MessageSquareReply, MessageSquareWarning, ClipboardList, BellRing, MessagesSquare, Zap } from 'lucide-react';
+import { AlarmClock, Hourglass, ChevronLeft, ChevronDown, Bell, X, Scale, MessageSquare, Gavel, CalendarClock, FileSignature, Dumbbell, Radio, CalendarCheck, CalendarPlus, CalendarCog, CalendarX, Trophy, Megaphone, Flag, PauseCircle, UserPlus, LayoutGrid, ClipboardCheck, Star, FileText, CalendarX2, BadgeCheck, XCircle, Inbox, TimerOff, ShieldCheck, Plane, Repeat2, UserMinus, Briefcase, MessageSquarePlus, ClipboardX, Timer, CalendarSync, UserX, Bus, Navigation, Crown, Users as UsersIcon, HeartPulse, Stethoscope, Activity, HeartHandshake, UserCheck, MessageSquareReply, MessageSquareWarning, ClipboardList, BellRing, MessagesSquare, Zap, Award } from 'lucide-react';
 import { useCan } from '../../../core/functions/useCan';
 import client from '../../../core/api/client';
 import { DATA_CHANGED } from '../../../core/api/dataChanged';
@@ -21,6 +21,7 @@ import type { Meeting } from '../../Screen/Meetings/meeting_model';
 import type { Travel } from '../../Screen/Travels/travelUtils';
 import type { PlayerMedicalRecord } from '../../Screen/Medical/medical_model';
 import type { Debt } from '../../Screen/Debts/debtUtils';
+import type { Honor } from '../../Screen/Honors/honorUtils';
 import type { Feedback } from '../../Screen/Feedback/feedbackUtils';
 import type { Task } from '../../Screen/Tasks/taskUtils';
 import { useAuth } from '../../../core/context/AuthContext';
@@ -28,7 +29,7 @@ import {
   absenceAlerts, disciplinaryAlerts, managerAbsenceAlerts, managerDisciplinaryAlerts, managerMeetingAlerts, matchAlerts, matchNoticeAlerts,
   meetingAlerts, meetingNoticeAlerts, trainingAlerts, trainingNoticeAlerts, type ManagedDecision, type MeetingNotice,
   travelAlerts, travelNoticeAlerts, managerTravelAlerts, type TravelNotice, medicalAlerts, managerMedicalAlerts,
-  medicalNoticeAlerts, type MedicalNotice, debtAlerts, officerHearingAlerts, type OfficiatedHearing, feedbackAlerts, managerFeedbackAlerts, myTaskAlerts, managerTaskAlerts,
+  medicalNoticeAlerts, type MedicalNotice, debtAlerts, honorAlerts, officerHearingAlerts, type OfficiatedHearing, feedbackAlerts, managerFeedbackAlerts, myTaskAlerts, managerTaskAlerts,
   type AlertKind, type AppAlert, type MatchNotice, type MyDisciplinaryAction, type TrainingNotice,
 } from './alertRules';
 import './TaskAlerts.css';
@@ -115,6 +116,7 @@ const ICONS: Record<AlertKind, typeof Bell> = {
   debt_soon: CalendarClock,
   debt_due: AlarmClock,
   debt_late: AlarmClock,
+  honor_soon: Award,
   fb_replied: MessageSquareReply,
   task_new: ClipboardList,
   task_alert: BellRing,
@@ -223,6 +225,8 @@ export const TaskAlerts: React.FC = () => {
   // Repayment dates: the loans for who manages the debts, the purchases on credit for who manages the payments
   const managesDebts = canDo('debts');
   const managesPayments = canDo('payments');
+  // The loyalty and encouragement register: who sees it gets tomorrow's honours
+  const seesHonors = canDo('honors');
   // Members' opinions: who reads them gets the new ones and the ones still without a reply
   const managesFeedback = canDo('feedback');
   // Tasks: everyone gets the ones given to them; who follows the tasks gets the late ones and the members' messages
@@ -256,6 +260,7 @@ export const TaskAlerts: React.FC = () => {
   const [allFeedback, setAllFeedback] = useState<Feedback[]>([]);
   const [myTasks, setMyTasks] = useState<Task[]>([]);
   const [allTasks, setAllTasks] = useState<Task[]>([]);
+  const [honors, setHonors] = useState<Honor[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [expanded, setExpanded] = useState(false);
   // Keys seen when the stack was folded: it stays folded until an alert not in this list appears
@@ -352,9 +357,12 @@ export const TaskAlerts: React.FC = () => {
       canManage && managesTasks
         ? batch.get('/tasks').then(r => r.data?.data as Task[]).catch(() => null)
         : Promise.resolve([] as Task[]),
+      canManage && seesHonors
+        ? batch.get('/honors').then(r => r.data?.data as Honor[]).catch(() => null)
+        : Promise.resolve([] as Honor[]),
     ]);
     batch.flush();
-    const [myActions, everyAction, myTraining, everyTraining, myNotices, mineMatches, everyMatch, myMatchNotices, mineAbsences, everyAbsence, mineMeetings, everyMeeting, everyDecision, myMeetingNotices, mineTravels, everyTravel, myTravelNotices, mineMedical, everyMedical, myMedicalNotices, everyDebt, everyCredit, myHearings, mineFeedback, everyFeedback, mineTasks, everyTask] = await lists;
+    const [myActions, everyAction, myTraining, everyTraining, myNotices, mineMatches, everyMatch, myMatchNotices, mineAbsences, everyAbsence, mineMeetings, everyMeeting, everyDecision, myMeetingNotices, mineTravels, everyTravel, myTravelNotices, mineMedical, everyMedical, myMedicalNotices, everyDebt, everyCredit, myHearings, mineFeedback, everyFeedback, mineTasks, everyTask, everyHonor] = await lists;
     if (loadingRef.current === started) loadingRef.current = 0;
     if (myActions) setActions(myActions);
     if (everyAction) setAllActions(everyAction);
@@ -383,8 +391,9 @@ export const TaskAlerts: React.FC = () => {
     if (Array.isArray(everyFeedback)) setAllFeedback(everyFeedback);
     if (Array.isArray(mineTasks)) setMyTasks(mineTasks);
     if (Array.isArray(everyTask)) setAllTasks(everyTask);
+    if (Array.isArray(everyHonor)) setHonors(everyHonor);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- meetCan changes with meetCanKey
-  }, [managesDisciplinary, managesTraining, managesMatches, seesAbsences, meetCanKey, managesTravels, managesMedical, seesTraining, seesMatches, managesDebts, managesPayments, managesFeedback, managesTasks, canManage]);
+  }, [managesDisciplinary, managesTraining, managesMatches, seesAbsences, meetCanKey, managesTravels, managesMedical, seesTraining, seesMatches, managesDebts, managesPayments, managesFeedback, managesTasks, seesHonors, canManage]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- first load of the alerts
@@ -464,6 +473,7 @@ export const TaskAlerts: React.FC = () => {
     ...(canManage && managesFeedback ? managerFeedbackAlerts(allFeedback, now) : []),
     ...(managesDebts ? debtAlerts(debts, now) : []),
     ...(managesPayments ? debtAlerts(creditPurchases, now) : []),
+    ...honorAlerts(honors, now),
     ...(managesMedical ? medicalAlerts(myMedical, now) : []),
     ...managerMedicalAlerts(allMedical, now),
     ...(managesMedical ? medicalNoticeAlerts(medicalNotices, myMedical) : []),
@@ -481,7 +491,7 @@ export const TaskAlerts: React.FC = () => {
     ...(seesTraining ? trainingNoticeAlerts(notices) : []),
     ...(seesTraining ? trainingAlerts(mySessions, 'personal', now) : []),
     ...trainingAlerts(allSessions, 'management', now, canAttend),
-  ], [managesDisciplinary, seesTraining, seesAbsences, seesMatches, seesMeetings, seesDecisions, managesTravels, managesMedical, managesDebts, managesPayments, debts, creditPurchases, actions, allActions, myMedical, allMedical, medicalNotices, travelNotices,myTravels, allTravels, meetingNotices,myMeetings, allMeetings,allDecisions, meetCanKey, user, myAbsences, allAbsences, decidesAbsences,matchNotices,myMatches, allMatches, matchCanKey, notices, mySessions, allSessions, canAttend, now, officiated, canManage, myFeedback, allFeedback, managesFeedback, myTasks, allTasks, managesTasks]);
+  ], [managesDisciplinary, seesTraining, seesAbsences, seesMatches, seesMeetings, seesDecisions, managesTravels, managesMedical, managesDebts, managesPayments, debts, creditPurchases, actions, allActions, myMedical, allMedical, medicalNotices, travelNotices,myTravels, allTravels, meetingNotices,myMeetings, allMeetings,allDecisions, meetCanKey, user, myAbsences, allAbsences, decidesAbsences,matchNotices,myMatches, allMatches, matchCanKey, notices, mySessions, allSessions, canAttend, now, officiated, canManage, myFeedback, allFeedback, managesFeedback, myTasks, allTasks, managesTasks, honors]);
   const alerts = useMemo(() => all.filter(a => !dismissed.includes(a.key)), [all, dismissed]);
 
   // A new alert: its sound, once (the Android app: the phone's notification rings instead)
@@ -582,6 +592,11 @@ export const TaskAlerts: React.FC = () => {
     if (a.target.type === 'debt') {
       if (space !== 'management') setSpace('management');
       navigate(`${a.target.kind === 'purchase' ? Approutes.Payments : Approutes.Debts}?debt=${a.target.id}`);
+      return;
+    }
+    if (a.target.type === 'honor') {
+      if (space !== 'management') setSpace('management');
+      navigate(`${Approutes.Honors}?honor=${a.target.id}`);
       return;
     }
     if (a.target.type === 'medical') {

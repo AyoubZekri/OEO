@@ -1,4 +1,5 @@
 import React from 'react';
+import { editableNow } from '../../../../core/functions/editWindow';
 import { Target, UserRound, CalendarRange, CalendarClock, Pencil } from 'lucide-react';
 import { SidePanel } from '../../../shared/SidePanel';
 import { dateText, initials } from '../../../shared/dates';
@@ -15,7 +16,7 @@ export const GoalDetails: React.FC<{ c: GoalsController; goal: Goal; mobile: boo
     footer={(
       <>
         {!mobile && <button type="button" className="btn-cancel tk-dlg-btn" onClick={c.closeGoal}>إغلاق</button>}
-        {c.can('edit') && (
+        {c.can('edit') && editableNow(g) && (
           <button type="button" className={`tk-btn primary ${mobile ? 'block' : 'tk-dlg-btn'}`} onClick={() => { c.closeGoal(); c.openForm(g); }}>
             <Pencil size={17} />تعديل
           </button>

@@ -21,6 +21,12 @@ export interface Task {
   audio_url?: string | null;
   kind: TaskKind;
   nature: TaskNature;
+  /** «مهمة خاصة»: seen only by its members, who gave it, and the supervisors */
+  is_private?: boolean;
+  /** A voice reminder: its author's, for them alone (shown as «تذكير», not as a private task) */
+  is_reminder?: boolean;
+  /** A voice appointment («موعد»): its time is its deadline, reminded 24 hours and one hour before */
+  appointment?: boolean;
   status: TaskStatus;
   /** The deadline passed and it is not finished (not a status anyone picks) */
   overdue: boolean;
@@ -43,6 +49,10 @@ export interface Task {
   last_message: { body: string | null; status: TaskStatus | null; by: string | null; at: string | null } | null;
   done_at: string | null;
   created_at: string | null;
+  /** Anyone but a supervisor: edited or deleted until then only (ms); null: no limit */
+  editable_until?: number | null;
+  /** Added by me for myself alone: I may edit or delete it without the rights */
+  own?: boolean;
 }
 
 /** An appointment: creates a task with every new event, periodically, or once (a programme on its date) */
@@ -67,6 +77,10 @@ export interface TaskTemplate {
   created_by: string | null;
   tasks_count: number;
   created_at: string | null;
+  /** Anyone but a supervisor: edited or deleted until then only (ms); null: no limit */
+  editable_until?: number | null;
+  /** Added by me for myself alone: I may edit or delete it without the rights */
+  own?: boolean;
 }
 
 /** A message of a task's conversation, or a status change written in it */
@@ -83,11 +97,16 @@ export interface TaskMessage {
   /** Mine, still on its way (shown at once, a clock), or not sent (to send again) */
   pending?: boolean;
   failed?: boolean;
+  /** A voice message: its recording, and its waveform as recorded (0..1 each) */
+  audio_url?: string | null;
+  wave?: number[] | null;
+  /** Its text changed by who wrote it */
+  edited?: boolean;
 }
 
 export const STATUS_META: Record<TaskStatus, { label: string; tone: string; icon: LucideIcon }> = {
   new: { label: 'جديدة', tone: 'blue', icon: CircleDot },
-  in_progress: { label: 'قيد التنفيذ', tone: 'amber', icon: PlayCircle },
+  in_progress: { label: 'طور الإنجاز', tone: 'amber', icon: PlayCircle },
   on_hold: { label: 'معلّقة', tone: 'orange', icon: PauseCircle },
   done: { label: 'منجزة', tone: 'green', icon: CheckCircle2 },
   cancelled: { label: 'ملغاة', tone: 'slate', icon: XCircle },
@@ -156,7 +175,7 @@ export const statusView = (t: Pick<Task, 'status' | 'overdue'>) => (t.overdue &&
 export const shownStatus = (t: Pick<Task, 'status' | 'overdue'>) => (t.status === 'new' && !(t.overdue && isOpen(t)) ? null : statusView(t));
 
 /** The statuses the management sets: done or cancelled («late» comes on its own, «new» when it is given) */
-export const SET_STATUSES: TaskStatus[] = ['done', 'cancelled'];
+export const SET_STATUSES: TaskStatus[] = ['in_progress', 'done', 'cancelled'];
 
 const plural = (n: number, one: string, two: string, few: string, many: string) =>
   n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
@@ -205,7 +224,9 @@ export const activityOffsetText = (minutes: number, schedule: TaskTemplate['sche
   eventOffsetText(minutes, null).replace('الحدث', schedule === 'single' ? 'الموعد' : 'البرنامج');
 
 /** Where it comes from: an event, periodic, or given directly */
-export const sourceMeta = (t: Pick<Task, 'source' | 'kind'>) => {
+export const sourceMeta = (t: Pick<Task, 'source' | 'kind'> & { is_reminder?: boolean; appointment?: boolean }) => {
+  if (t.is_reminder) return { label: 'تذكير', icon: AlarmClock };
+  if (t.appointment) return { label: 'موعد توقيتي', icon: CalendarClock };
   if (t.source === 'periodic') return { label: 'دورية', icon: Repeat };
   if (t.source === 'once') return { label: ONCE_LABEL, icon: ONCE_ICON };
   if (t.source === 'single') return { label: SINGLE_LABEL, icon: SINGLE_ICON };
@@ -309,11 +330,16 @@ export const filterTasks = (tasks: Task[], status: string, query: string, nature
     .filter(t => !q || matches(t, q));
 };
 
-/** Open first (urgent, late, nearest deadline), then the finished ones (latest first) */
+/** A new message not read yet: such tasks come first in their group */
+const unreadFirst = (a: Task, b: Task) => Number((b.unread || 0) > 0) - Number((a.unread || 0) > 0);
+
+/** Open first (urgent, late, nearest deadline), then the finished ones (latest first); in each, unread messages first */
 export const sortTasks = (tasks: Task[]) => [...tasks].sort((a, b) => {
   const oa = isOpen(a) ? 0 : 1;
   const ob = isOpen(b) ? 0 : 1;
   if (oa !== ob) return oa - ob;
+  const u = unreadFirst(a, b);
+  if (u) return u;
   if (oa === 1) return b.id - a.id;
   const ua = a.kind === 'urgent' ? 0 : 1;
   const ub = b.kind === 'urgent' ? 0 : 1;
@@ -339,11 +365,14 @@ const KIND_ORDER: Record<TaskKind, number> = { urgent: 0, scheduled: 1, voice: 2
 /** What the home page may show: an appointment's task only once its alert time came (the others at once) */
 export const onHome = (tasks: Task[], now = Date.now()) => tasks.filter(t => hasArrived(t, now));
 
-/** The home page: the open tasks whose time came (by kind, late first, nearest deadline), then the archive */
+/** The home page: the open tasks whose time came (by kind; in it, unread messages first, late first, nearest deadline), then the archive */
 export const homeTasks = (tasks: Task[], now = Date.now()) => ({
   live: onHome(tasks, now).filter(isOpen).sort((a, b) => {
     const k = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
     if (k) return k;
+    // In its kind: those with a message not read yet first
+    const u = unreadFirst(a, b);
+    if (u) return u;
     const late = Number(b.overdue) - Number(a.overdue);
     if (late) return late;
     const da = parseDate(a.due_at)?.getTime() ?? Infinity;
@@ -403,6 +432,9 @@ export const UPCOMING_FILTERS: {
     test: (t, v) => (v === 'none' ? !t.assignee : Boolean(t.assignee)),
   },
 ];
+
+/** A long task's text, short (a delete question's name) */
+export const shortTitle = (title: string) => (title.length > 90 ? `${title.slice(0, 87)}…` : title);
 
 export const filterUpcoming = (tasks: Task[], f: UpcomingFilters) => filterTasks(tasks, '', f.query)
   .filter(t => UPCOMING_FILTERS.every(x => !f[x.key] || x.test(t, f[x.key])));

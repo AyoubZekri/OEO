@@ -1,4 +1,5 @@
 import React from 'react';
+import { editableNow } from '../../../../core/functions/editWindow';
 import { X, TrendingUp, CheckCircle2, AlertTriangle, Target, Activity, Calendar, ShieldCheck, Trophy, Brain, ArrowRight, Trash2 } from 'lucide-react';
 import { periodLabel } from './evaluation_data';
 import { confirmDelete } from '../../../shared/confirmDelete';
@@ -73,7 +74,7 @@ export const ViewEvaluationDialog: React.FC<ViewEvaluationDialogProps> = ({ play
               <p className="eval-main-subtitle" style={{ margin: '4px 0 0 0', color: 'var(--text-muted)', fontSize: '0.95rem' }}>عرض تفصيلي لأداء والمردودية الرياضية للاعب</p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {onDelete && (
+              {onDelete && editableNow(evaluation) && (
                 <button onClick={async () => {
                   if (await confirmDelete('حذف التقييم؟')) {
                     onDelete(evaluation.id);

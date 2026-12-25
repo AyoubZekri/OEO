@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { editableNow } from '../../../core/functions/editWindow';
 import { Calendar, MoreVertical, Eye, Target, Handshake, Pencil, Trash2 } from 'lucide-react';
 import defaultAvatar from '../../../assets/AVETER.png';
 import { MobileScreen } from '../widgets/MobileScreen';
@@ -145,8 +146,8 @@ export const MobileEvaluationHistory: React.FC<MobileEvaluationHistoryProps> = (
                       <button role="menuitem" className="view" onClick={() => menuAction(() => openReport(ev))}><Eye size={17} /> عرض</button>
                       <button role="menuitem" className="program" onClick={() => menuAction(() => openChild(ev, 'program'))}><Target size={17} /> برنامج التحسين</button>
                       <button role="menuitem" className="contract" onClick={() => menuAction(() => openChild(ev, 'contract'))}><Handshake size={17} /> المراجعة التعاقدية</button>
-                      {onEdit && <button role="menuitem" className="edit" onClick={() => menuAction(() => edit(ev))}><Pencil size={17} /> تعديل</button>}
-                      {onDelete && <button role="menuitem" className="delete" onClick={() => menuAction(() => onDelete(ev.id))}><Trash2 size={17} /> حذف</button>}
+                      {onEdit && editableNow(ev) && <button role="menuitem" className="edit" onClick={() => menuAction(() => edit(ev))}><Pencil size={17} /> تعديل</button>}
+                      {onDelete && editableNow(ev) && <button role="menuitem" className="delete" onClick={() => menuAction(() => onDelete(ev.id))}><Trash2 size={17} /> حذف</button>}
                     </div>
                   </>
                 )}

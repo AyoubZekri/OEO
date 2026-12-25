@@ -1,6 +1,6 @@
 import React from 'react';
 import type { TasksAdmin } from '../useTasks';
-import type { TaskTemplate } from '../taskUtils';
+import { shortTitle, type TaskTemplate } from '../taskUtils';
 import { TaskForm } from './TaskForm';
 import { AppointmentDetails } from './AppointmentDetails';
 import { DeleteConfirm } from '../../../shared/DeleteConfirm';
@@ -20,7 +20,7 @@ export const TemplateOverlays: React.FC<{
     {toDelete && (
       <DeleteConfirm
         title="حذف الموعد؟"
-        name={toDelete.title}
+        name={shortTitle(toDelete.title)}
         onConfirm={() => c.remove(toDelete.id, true)}
         onClose={onDeleteClose}
       />

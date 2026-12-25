@@ -51,7 +51,7 @@ export const AppointmentTable: React.FC<{ templates: TaskTemplate[]; select?: Ta
                 >
                   <td data-label="الموعد" className="tsk-atitle">
                     {picked && <span className="tsk-pick" aria-label="محدد"><Check size={12} strokeWidth={3} /></span>}
-                    {t.title}
+                    <span className="tsk-clip">{t.title}</span>
                     {kind.when && <small>{kind.when}</small>}
                   </td>
                   <td data-label="النوع">{kind.label}</td>

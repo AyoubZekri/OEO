@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, MessageCircle, UserRound } from 'lucide-react';
+import { Check, Lock, MessageCircle, UserRound } from 'lucide-react';
 import { MobileRowMenu, type MobileRowMenuItem } from '../widgets/MobileRowMenu';
 import type { TaskSelection } from '../../Screen/Tasks/parts/useTaskSelection';
 import { TaskChatButton } from '../../Screen/Tasks/parts/TaskCard';
@@ -21,7 +21,7 @@ export const MobileTaskRow: React.FC<{ task: Task; onOpen: (t: Task) => void; mi
   const picked = select?.picked(t);
   return (
     <article
-      className={`tsk-mrow tone-${s.tone} ${isOpen(t) ? '' : 'done'} ${tint ? `tsk-tint-${t.kind}` : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''}`}
+      className={`tsk-mrow tone-${s.tone} ${isOpen(t) ? '' : 'done'} ${tint ? `tsk-tint-${t.kind}` : ''} ${t.unread > 0 ? 'has-new' : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''}`}
       role="button"
       tabIndex={0}
       {...(select ? select.rowProps(t, open) : { onClick: open })}
@@ -29,7 +29,7 @@ export const MobileTaskRow: React.FC<{ task: Task; onOpen: (t: Task) => void; mi
     >
       <span className="tsk-mrow-icon">{picked ? <Check size={19} strokeWidth={3} /> : <s.icon size={19} />}</span>
       <span className="tsk-mrow-main">
-        <strong>{tint && t.kind === 'urgent' && isOpen(t) && <span className="tsk-live" aria-hidden="true" />}{t.title}</strong>
+        <strong>{tint && (t.kind === 'urgent' || t.kind === 'scheduled') && isOpen(t) && <span className="tsk-live" aria-hidden="true" />}{t.is_private && !t.is_reminder && !t.appointment && <Lock size={13} className="tsk-private" aria-label="مهمة خاصة" />}{t.title}</strong>
         <small>
           {who}
           {t.kind !== 'scheduled' && t.due_at && <> ·<b className={t.overdue && isOpen(t) ? 'late' : ''}>{dateText(t.due_at)}</b></>}
@@ -58,6 +58,8 @@ export const MobileHomeTaskCard: React.FC<{ task: Task; onOpen: (t: Task) => voi
   const s = shownStatus(t);
   const src = sourceMeta(t);
   const urgent = t.kind === 'urgent' && isOpen(t);
+  // An open appointment: it glows too (in its orange)
+  const appointment = t.kind === 'scheduled' && isOpen(t);
   const open = () => onOpen(t);
   const picked = select?.picked(t);
   // Who: who gave it (mine), or who does it — nothing when no one is given it yet
@@ -65,7 +67,7 @@ export const MobileHomeTaskCard: React.FC<{ task: Task; onOpen: (t: Task) => voi
   const newMessages = !onChat && t.unread > 0;
   return (
     <article
-      className={`tsk-hcard kind-${t.kind} ${isOpen(t) ? '' : 'done'} ${urgent ? 'live' : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''}`}
+      className={`tsk-hcard kind-${t.kind} ${isOpen(t) ? '' : 'done'} ${urgent ? 'live' : ''} ${appointment ? 'live-appt' : ''} ${t.unread > 0 ? 'has-new' : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''}`}
       role="button"
       tabIndex={0}
       {...(select ? select.rowProps(t, open) : { onClick: open })}
@@ -74,7 +76,7 @@ export const MobileHomeTaskCard: React.FC<{ task: Task; onOpen: (t: Task) => voi
       <header className="tsk-hcard-top">
         {picked && <span className="tsk-pick" aria-label="محددة"><Check size={13} strokeWidth={3} /></span>}
         <span className="tsk-hcard-kind">
-          {urgent && <span className="tsk-live" aria-hidden="true" />}
+          {(urgent || appointment) && <span className="tsk-live" aria-hidden="true" />}
           <src.icon size={13} />{src.label}
         </span>
         {s && <span className={`tsk-hcard-status tone-${s.tone}`}><s.icon size={12} />{s.label}</span>}
@@ -85,7 +87,7 @@ export const MobileHomeTaskCard: React.FC<{ task: Task; onOpen: (t: Task) => voi
         </span>
       </header>
 
-      <h4 className="tsk-hcard-title">{t.title}</h4>
+      <h4 className="tsk-hcard-title">{t.is_private && !t.is_reminder && !t.appointment && <Lock size={13} className="tsk-private" aria-label="مهمة خاصة" />}{t.title}</h4>
       {/* An appointment (match, training…): the task and who only — its event's date, deadline and details in the details */}
       {t.kind !== 'scheduled' && t.event_label && <p className="tsk-hcard-event">{t.event_label}</p>}
       {t.kind !== 'scheduled' && t.details && <p className="tsk-hcard-details">{t.details}</p>}
@@ -93,7 +95,7 @@ export const MobileHomeTaskCard: React.FC<{ task: Task; onOpen: (t: Task) => voi
       {(who || newMessages) && (
         <footer className="tsk-hcard-meta">
           {/* Mine (personal space): who gave it; otherwise who does it */}
-          {who && <span><UserRound size={13} />{who}</span>}
+          {who && <span className="tsk-hcard-who"><UserRound size={11} />{who}</span>}
           {/* The deadline: in the details only */}
           {newMessages && <span className="tsk-hcard-unread"><MessageCircle size={13} />{t.unread} جديدة</span>}
         </footer>

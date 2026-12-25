@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Save, Loader2, AlertCircle, ChevronLeft, ArrowRight, FileText, UserRound, Layers, Shapes, CalendarClock, CalendarDays, BellRing, Repeat, Zap, Info, CalendarHeart, CalendarCheck } from 'lucide-react';
+import { Save, Loader2, AlertCircle, ChevronLeft, ArrowRight, FileText, UserRound, Layers, Shapes, CalendarClock, CalendarDays, BellRing, Repeat, Zap, Info, CalendarHeart, CalendarCheck, Lock, Globe } from 'lucide-react';
 import { SidePanel } from '../../../shared/SidePanel';
 import { MembersPicker } from '../../../shared/MembersPicker';
 import { toApiDate, toInputDate } from '../../../shared/dates';
@@ -62,7 +62,7 @@ export const StepPicker: React.FC<{
   onPick: (key: string) => void; onBack?: () => void; onClose: () => void; step: number; steps: number;
   /** The dialog's own look (the program's: «pg-entry-dlg») */
   className?: string;
-}> = ({ mobile, title, question, icon, options, value, onPick, onBack, onClose, step, steps, className }) => (
+}> = ({ mobile, title, question, icon, options, value, onPick, onBack, onClose, className }) => (
   <SidePanel
     mobile={mobile}
     sheet
@@ -71,19 +71,18 @@ export const StepPicker: React.FC<{
     className={className}
     icon={icon}
     title={title}
-    subtitle={steps > 1 ? `الخطوة ${step} من ${steps}` : undefined}
     onClose={onClose}
     footer={onBack ? (
       <button type="button" className={`btn-cancel tk-dlg-btn tsk-step-back ${mobile ? 'block' : ''}`} onClick={onBack}><ArrowRight size={16} />رجوع</button>
     ) : undefined}
   >
     <div className="tsk-step">
-      <p className="tsk-step-q">{question}</p>
+      {/* Its choices alone: no question, no explanation (the question stays for screen readers) */}
       <div className="tsk-step-list" role="radiogroup" aria-label={question}>
         {options.map(o => (
           <button key={o.key} type="button" role="radio" aria-checked={value === o.key} className={`tsk-step-opt tone-${o.tone} ${value === o.key ? 'on' : ''}`} onClick={() => onPick(o.key)}>
             <span className="tsk-step-icon"><o.icon size={22} /></span>
-            <span className="tsk-step-text"><strong>{o.label}</strong>{o.hint && <small>{o.hint}</small>}</span>
+            <span className="tsk-step-text"><strong>{o.label}</strong></span>
             <ChevronLeft size={18} className="tsk-step-go" />
           </button>
         ))}
@@ -99,7 +98,18 @@ export const StepPicker: React.FC<{
  * The voice note has its own form. Editing shows the same form with the task's data: a normal task can become urgent
  * and back; an appointment's task keeps its kind, its own alert and deadline can be changed.
  */
-export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTemplate; appointment?: boolean; mobile: boolean }> = ({ c, task, template, appointment, mobile }) => {
+/** What the form needs: the management's controller, or the personal space's (for myself only) */
+type FormHost = Pick<TasksAdmin, 'users' | 'can' | 'canAppointments' | 'save' | 'closeForm'>;
+
+/** Today, yyyy/mm/dd */
+const todayText = () => {
+  const d = new Date();
+  return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+};
+
+export const TaskForm: React.FC<{ c: FormHost; task?: Task; template?: TaskTemplate; appointment?: boolean; mobile: boolean; selfOnly?: boolean }> = ({ c, task, template, appointment, mobile: phone, selfOnly }) => {
+  // Every step a bottom sheet on the phone (a dialog on the computer), the form itself too
+  const mobile = phone;
   const editing = Boolean(task || template);
   const [title, setTitle] = useState(task?.title || template?.title || '');
   // No details field: a task or an appointment edited keeps the details it already has
@@ -107,7 +117,7 @@ export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTem
   // Its members: one task for several at once; editing: its members, others can be added or removed
   const own = String(task?.assignee?.id ?? template?.assignee?.id ?? '');
   const given = (task || template)?.assignees?.map(u => String(u.id));
-  const [assignees, setAssignees] = useState<string[]>(given?.length ? given : own ? [own] : []);
+  const [assignees, setAssignees] = useState<string[]>(selfOnly ? c.users.map(u => String(u.id)) : given?.length ? given : own ? [own] : []);
   const [kind, setKind] = useState<TaskKind>(template || appointment || (!task && !c.can('add')) ? 'scheduled' : task?.kind || 'normal');
   const [nature, setNature] = useState<TaskNature | ''>(task?.nature || template?.nature || '');
   const [dueAt, setDueAt] = useState(toInputDate(task?.due_at));
@@ -117,6 +127,8 @@ export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTem
 
   // The appointment
   const [schedule, setSchedule] = useState<'event' | 'periodic' | 'once' | 'single'>(template?.schedule || 'event');
+  // «مهمة خاصة»: its members, who gave it and the supervisors only
+  const [isPrivate, setIsPrivate] = useState(!!task?.is_private);
   const [eventType, setEventType] = useState<EventType>(template?.event_type || 'match');
   const [alertOff, setAlertOff] = useState(split(template?.schedule === 'event' ? template.alert_offset : -2880));
   const [dueOff, setDueOff] = useState(split(template?.schedule === 'event' ? template.due_offset : -1440));
@@ -165,6 +177,7 @@ export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTem
         nature,
         assignee_id: Number(members[0]),
         assignee_ids: members.map(Number),
+        ...(kind !== 'scheduled' ? { is_private: isPrivate } : {}),
         ...(scheduled
           ? {
             schedule,
@@ -197,8 +210,10 @@ export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTem
   // (The voice note has its own button)
   const kindOptions: StepOption[] = kinds.filter(k => !kindLocked(k)).map(k => ({ key: k, label: KIND_META[k].label, tone: KIND_META[k].tone, icon: KIND_META[k].icon }));
   const askKind = !editing && !appointment && kindOptions.length > 1;
-  const [step, setStep] = useState<'kind' | 'nature' | 'form'>(editing ? 'form' : askKind ? 'kind' : 'nature');
-  const steps = askKind ? 2 : 1;
+  const [step, setStep] = useState<'kind' | 'nature' | 'private' | 'form'>(editing ? 'form' : askKind ? 'kind' : 'nature');
+  // A task (not an appointment): is it private? asked last
+  const asksPrivate = kind !== 'scheduled';
+  const steps = (askKind ? 2 : 1) + (asksPrivate ? 1 : 0);
 
   if (step === 'kind') {
     return (
@@ -212,11 +227,25 @@ export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTem
   if (step === 'nature') {
     return (
       <StepPicker
-        className="pg-entry-dlg tsk-add-dlg" mobile={mobile} title={heading} question="ما طبيعة المهمة؟" icon={Shapes} step={steps} steps={steps} value={nature || undefined}
+        className="pg-entry-dlg tsk-add-dlg" mobile={mobile} title={heading} question="ما طبيعة المهمة؟" icon={Shapes} step={askKind ? 2 : 1} steps={steps} value={nature || undefined}
         options={(Object.keys(NATURE_META) as TaskNature[]).map(n => ({ key: n, label: NATURE_META[n].label, tone: 'nature', icon: NATURE_META[n].icon }))}
         onClose={c.closeForm}
         onBack={askKind ? () => setStep('kind') : undefined}
-        onPick={n => { setNature(n as TaskNature); setStep('form'); }}
+        onPick={n => { setNature(n as TaskNature); setStep(asksPrivate ? 'private' : 'form'); }}
+      />
+    );
+  }
+  if (step === 'private') {
+    return (
+      <StepPicker
+        className="pg-entry-dlg tsk-add-dlg" mobile={mobile} title={heading} question="هل المهمة خاصة؟" icon={Lock} step={steps} steps={steps} value={isPrivate ? 'private' : 'public'}
+        options={[
+          { key: 'public', label: 'مهمة عادية', tone: 'green', icon: Globe },
+          { key: 'private', label: 'مهمة خاصة', tone: 'red', icon: Lock },
+        ]}
+        onClose={c.closeForm}
+        onBack={() => setStep('nature')}
+        onPick={p => { setIsPrivate(p === 'private'); setStep('form'); }}
       />
     );
   }
@@ -224,31 +253,33 @@ export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTem
   return (
     <SidePanel
       className="pg-entry-dlg tsk-add-dlg"
-      mobile={mobile}
+      mobile={phone}
+      sheet
       layer={2}
       icon={KIND_META[kind].icon}
       title={heading}
       onClose={c.closeForm}
       footer={(
         <>
-          {!mobile && <button type="button" className="btn-cancel tk-dlg-btn" onClick={c.closeForm}>إلغاء</button>}
-          <button type="button" className={`tk-btn primary ${mobile ? 'block' : 'tk-dlg-btn'}`} onClick={save} disabled={saving}>
+          {!phone && <button type="button" className="btn-cancel tk-dlg-btn" onClick={c.closeForm}>إلغاء</button>}
+          <button type="button" className={`tk-btn primary ${phone ? 'block' : 'tk-dlg-btn'}`} onClick={save} disabled={saving}>
             {saving ? <Loader2 size={17} className="tk-spin" /> : <Save size={17} />}
             {editing ? 'حفظ التعديلات' : scheduled ? 'حفظ الموعد' : 'تأكيد'}
           </button>
         </>
       )}
     >
-      <div className={`tk-form calm tsk-form ${mobile ? 'phone' : ''}`}>
+      <div className={`tk-form calm tsk-form ${phone ? 'phone' : ''}`}>
         <section className="tk-sec tv-sec">
           <div className="tk-sec-body">
             <label className={`tk-field ${missing.title ? 'tk-missing' : ''}`}>
               <span className="tk-label"><FileText size={14} />المهمة</span>
-              <input className="tk-input" value={title} maxLength={200} onChange={e => { setTitle(e.target.value); setMissing(m => ({ ...m, title: false })); }} />
+              <textarea className="tk-input tsk-title-big" rows={5} value={title} maxLength={1000} onChange={e => { setTitle(e.target.value); setMissing(m => ({ ...m, title: false })); }} />
               {missing.title && <small className="tk-field-error"><AlertCircle size={13} />اكتب المهمة</small>}
             </label>
 
-            <MembersPicker label="المكلّفون" icon={UserRound} value={assignees} users={c.users} onChange={setAssignees} placeholder="اختر عضواً أو أكثر" />
+            {/* For myself only: no one to choose */}
+            {!selfOnly && <MembersPicker label="المكلّفون" icon={UserRound} value={assignees} users={c.users} onChange={setAssignees} placeholder="اختر عضواً أو أكثر" />}
 
             {!editing && (
               <div className="tsk-step-sum">
@@ -260,6 +291,11 @@ export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTem
                 {nature && (
                   <button type="button" className="tone-nature" onClick={() => setStep('nature')} title="تغيير الطبيعة">
                     {React.createElement(NATURE_META[nature].icon, { size: 15 })}<span>{NATURE_META[nature].label}</span><em>تغيير</em>
+                  </button>
+                )}
+                {asksPrivate && (
+                  <button type="button" className={isPrivate ? 'tone-red' : 'tone-green'} onClick={() => setStep('private')} title="خاصة أو عادية">
+                    {isPrivate ? <Lock size={15} /> : <Globe size={15} />}<span>{isPrivate ? 'مهمة خاصة' : 'مهمة عادية'}</span><em>تغيير</em>
                   </button>
                 )}
               </div>
@@ -315,11 +351,18 @@ export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTem
                 {isDated(schedule) ? (
                   <>
                     {/* Done once: its task is made on saving, and shows on the home page when its alert comes */}
-                    <label className={`tk-field ${missing.onceAt ? 'tk-missing' : ''}`}>
-                      <span className="tk-label"><CalendarDays size={14} />{schedule === 'single' ? 'تاريخ الموعد' : 'تاريخ البرنامج'}</span>
-                      <DateInput className="tk-input" type="datetime-local" value={onceAt} onChange={e => { setOnceAt(e.target.value); setMissing(m => ({ ...m, onceAt: false })); }} />
-                      {missing.onceAt && <small className="tk-field-error"><AlertCircle size={13} />{schedule === 'single' ? 'حدد تاريخ الموعد' : 'حدد تاريخ البرنامج'}</small>}
-                    </label>
+                    <div className="tk-date-pair">
+                      {/* The day it is added: today, not changed; beside its date, above it when there is no room */}
+                      <div className="tk-field tk-fixed-field">
+                        <span className="tk-label"><CalendarDays size={14} />تاريخ اليوم</span>
+                        <span className="tk-input tk-fixed-date" dir="ltr" aria-readonly="true" title="لا يمكن تعديله"><Lock size={13} />{todayText()}</span>
+                      </div>
+                      <label className={`tk-field ${missing.onceAt ? 'tk-missing' : ''}`}>
+                        <span className="tk-label"><CalendarDays size={14} />{schedule === 'single' ? 'تاريخ الموعد' : 'تاريخ البرنامج'}</span>
+                        <DateInput className="tk-input" type="datetime-local" value={onceAt} onChange={e => { setOnceAt(e.target.value); setMissing(m => ({ ...m, onceAt: false })); }} />
+                        {missing.onceAt && <small className="tk-field-error"><AlertCircle size={13} />{schedule === 'single' ? 'حدد تاريخ الموعد' : 'حدد تاريخ البرنامج'}</small>}
+                      </label>
+                    </div>
                     <TimeBox label="التنبيه" icon={BellRing} tone="orange" summary={activityOffsetText(alertMinutes, schedule)}>
                       <EventOffset value={oAlertOff} onChange={setOAlertOff} />
                     </TimeBox>
@@ -387,6 +430,14 @@ export const TaskForm: React.FC<{ c: TasksAdmin; task?: Task; template?: TaskTem
                   const meta = NATURE_META[n];
                   return <button key={n} type="button" className={nature === n ? 'on' : ''} onClick={() => setNature(n)}><meta.icon size={15} />{meta.label}</button>;
                 })}
+              </div>
+            </div>}
+
+            {editing && !template && kind !== 'scheduled' && <div className="tk-field">
+              <span className="tk-label"><Lock size={14} />هل المهمة خاصة؟</span>
+              <div className="tk-seg two">
+                <button type="button" className={!isPrivate ? 'on' : ''} onClick={() => setIsPrivate(false)}><Globe size={15} />مهمة عادية</button>
+                <button type="button" className={isPrivate ? 'on' : ''} onClick={() => setIsPrivate(true)}><Lock size={15} />مهمة خاصة</button>
               </div>
             </div>}
           </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ClipboardList, RefreshCw, Archive } from 'lucide-react';
+import { ClipboardList, RefreshCw, Archive, Plus } from 'lucide-react';
 import { useIsMobile } from '../../../core/functions/useIsMobile';
 import { CustomDropdown } from '../../widget/CustomDropdown';
 import { TopbarSearch } from '../../widget/TopbarSearch';
@@ -10,7 +10,9 @@ import { useMyTasks, useNow } from './useTasks';
 import { TaskTable } from './parts/TaskTable';
 import { TaskChatDialog, TaskDetails } from './parts/TaskDetails';
 import { taskMenu } from './parts/taskMenu';
-import { filterTasks, homeTasks, KIND_FILTERS, NATURE_FILTERS, onHome, presentStatusFilters, STATUS_FILTERS, type Task } from './taskUtils';
+import { TaskForm } from './parts/TaskForm';
+import { confirmDelete } from '../../shared/confirmDelete';
+import { filterTasks, homeTasks, KIND_FILTERS, NATURE_FILTERS, onHome, presentStatusFilters, shortTitle, STATUS_FILTERS, type Task } from './taskUtils';
 import '../../shared/kit.css';
 import '../Travels/Travels.css';
 import '../Debts/Debts.css';
@@ -22,7 +24,8 @@ const ARCHIVE_PAGE = 10;
 /**
  * The personal space's home page, like the management's but only mine: the tasks given to me whose time came in one
  * table (urgent, appointments, voice notes, normal), the archive's own table at the bottom, the search and filters on
- * top. Each opens its details or its conversation — nothing to add or change here. Phones: MobileMyHome.
+ * top. Each opens its details or its conversation. «مهمة جديدة»: a task or an appointment for myself alone, mine to
+ * edit or delete in the ten minutes after. Phones: MobileMyHome.
  */
 export const MyHome: React.FC = () => {
   const c = useMyTasks();
@@ -35,19 +38,25 @@ export const MyHome: React.FC = () => {
   const [nature, setNature] = useState('');
   const [chatId, setChatId] = useState<number | null>(null);
   const chatTask = chatId ? c.tasks.find(t => t.id === chatId) : undefined;
-  // Mine: the details and the conversation only
-  const menu = (t: Task) => taskMenu(t, { open: c.openTask });
+  // Mine: the details and the conversation; one I added for myself: edit and delete too (ten minutes)
+  const menu = (t: Task) => taskMenu(t, {
+    open: c.openTask,
+    edit: t.own ? x => c.openForm({ task: x }) : undefined,
+    remove: t.own ? async x => { if (await confirmDelete('حذف المهمة؟', shortTitle(x.title))) c.remove(x.id, false); } : undefined,
+  });
+  const add = () => c.openForm();
 
   const overlays = (
     <>
       {c.opened && <TaskDetails task={c.opened} mobile={isMobile} onClose={c.closeTask} onChat={() => setChatId(c.opened!.id)} />}
       {chatTask && <TaskChatDialog task={chatTask} mobile={isMobile} onTask={c.replace} onClose={() => setChatId(null)} />}
+      {c.form && <TaskForm c={c} task={c.form.task} template={c.form.template} appointment={c.form.appointment} mobile={isMobile} selfOnly />}
     </>
   );
 
   const chat = (t: Task) => setChatId(t.id);
 
-  if (isMobile) return <MobileMyHome c={c} now={now} menu={menu} overlays={overlays} onChat={chat} />;
+  if (isMobile) return <MobileMyHome c={c} now={now} menu={menu} overlays={overlays} onChat={chat} onAdd={add} />;
 
   // Only what the home page shows (an appointment's task from its alert time on), counted and filtered
   const shown = onHome(c.tasks, now);
@@ -77,6 +86,7 @@ export const MyHome: React.FC = () => {
           value={nature || 'all'}
           onChange={pick(setNature)}
         />
+        <button type="button" className="btn-primary" onClick={add}><Plus size={18} />مهمة جديدة</button>
       </div>
 
       {c.loading && !c.tasks.length ? <PageLoader mobile={false} text="جاري تحميل مهامي..." />

@@ -18,14 +18,14 @@
 .mp-all { flex: none; margin-inline-start: auto; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--tk-border, #E5E7EB); background: transparent; color: var(--text, #374151); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
 .mp-all.on, .mp-all:hover { border-color: #f97316; color: #ea580c; }
 
-/* The members three in a row, each one's whole name shown (on more lines when long) */
-.mp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; padding: 2px; }
+/* The members two in a row, a name broken between its words only; one chosen: coloured (no check) */
+.mp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; padding: 2px; }
 .mp-member { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 8px 8px; border-radius: 12px; border: 1.5px solid var(--tk-border, #E5E7EB); background: var(--card-bg, #fff); color: var(--text, #111827); font: inherit; font-size: .86rem; text-align: start; cursor: pointer; transition: border-color .15s, background .15s; }
 .mp-member:hover { border-color: #fdba74; }
 .mp-member.on { border-color: #f97316; background: rgba(249, 115, 22, .07); color: #c2410c; font-weight: 700; }
 .mp-avatar { flex: none; width: 26px; height: 26px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--bg, #F3F4F6); color: var(--tk-muted, #6b7280); font-weight: 800; font-size: .85rem; }
 .mp-member.on .mp-avatar { background: linear-gradient(135deg, #f97316 0%, #c2410c 100%); color: #fff; }
-.mp-name { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.mp-name { flex: 1; min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: normal; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; }
 .mp-none { grid-column: 1 / -1; margin: 6px 0; text-align: center; color: var(--tk-muted, #6b7280); font-size: .85rem; }
 .mp-done { align-self: stretch; height: 40px; border: none; border-radius: 10px; background: linear-gradient(135deg, #f97316 0%, #c2410c 100%); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
 

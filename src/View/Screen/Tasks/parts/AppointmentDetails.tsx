@@ -35,7 +35,7 @@ export const AppointmentDetails: React.FC<{ t: TaskTemplate; mobile: boolean; on
             <span className="tsk-d-pill"><kind.icon size={13} />{kind.label}</span>
             <span className={`tsk-d-pill status tone-${on ? 'green' : 'slate'}`}>{on ? <Power size={13} /> : <PowerOff size={13} />}{on ? 'مفعل' : 'متوقف'}</span>
           </div>
-          <h2>{t.title}</h2>
+          <h2 className={t.title.length > 150 ? 'long' : ''}>{t.title}</h2>
           <div className="tsk-d-hero-foot">
             {nature && <span><nature.icon size={14} />{nature.label}</span>}
             {kind.when && <span><Repeat size={14} />{kind.when}</span>}

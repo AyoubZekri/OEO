@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { editableNow } from '../../../core/functions/editWindow';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import type { MobileRowMenuItem } from '../../Mobile/widgets/MobileRowMenu';
 import { useCan } from '../../../core/functions/useCan';
@@ -66,8 +67,8 @@ export const useGoals = () => {
   /** A goal's ⋮ menu */
   const actionsFor = (g: Goal): MobileRowMenuItem[] => [
     { key: 'view', label: 'عرض التفاصيل', icon: Eye, color: '#3b82f6', onClick: () => setViewing(g) },
-    ...(can('edit') ? [{ key: 'edit', label: 'تعديل', icon: Pencil, color: '#f97316', onClick: () => setForm({ goal: g }) }] : []),
-    ...(can('delete') ? [{ key: 'delete', label: 'حذف', icon: Trash2, color: '#ef4444', danger: true, onClick: () => setDeleting(g) }] : []),
+    ...(can('edit') && editableNow(g) ? [{ key: 'edit', label: 'تعديل', icon: Pencil, color: '#f97316', onClick: () => setForm({ goal: g }) }] : []),
+    ...(can('delete') && editableNow(g) ? [{ key: 'delete', label: 'حذف', icon: Trash2, color: '#ef4444', danger: true, onClick: () => setDeleting(g) }] : []),
   ];
 
   return {

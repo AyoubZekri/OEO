@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, Users, Banknote, Wallet, FileText, Scale, Package, Calendar, FileWarning, Stethoscope, Briefcase, Bus, Landmark, Trophy, CalendarX2, MessageSquare, ClipboardList, PieChart, CalendarClock, Target } from 'lucide-react';
+import { Home, Users, Banknote, Wallet, FileText, Scale, Package, Calendar, FileWarning, Stethoscope, Briefcase, Bus, Landmark, Trophy, CalendarX2, MessageSquare, ClipboardList, PieChart, CalendarClock, Target, Award } from 'lucide-react';
 import { Approutes } from '../../../core/constant/routes';
 import { useAuth } from '../../../core/context/AuthContext';
 import { useSpace } from '../../../core/context/space';
@@ -203,6 +203,14 @@ export const useSaidparController = (onLogout?: () => void) => {
             { name: 'MyDisciplinaryPage', label: 'إجراءاتي', route: Approutes.MyDisciplinary },
           ],
         },
+        // Who was honoured (loyalty, encouragement): with its permission
+        ...(hasAccess(permissions.honors?.view ?? false) ? [{
+          name: 'Honors',
+          icon: Award,
+          isDropdown: false,
+          label: 'سجلّ الوفاء والتحفيز',
+          route: Approutes.Honors,
+        }] : []),
         ...(hasAccess(permissions.dashboard?.view ?? true) ? [{
           name: 'Finance',
           icon: PieChart,

@@ -16,6 +16,8 @@ export interface Goal {
   /** "2026 - 2027" */
   season: string;
   created_at: string | null;
+  /** Anyone but a supervisor: edited or deleted until then only (ms); null: no limit */
+  editable_until?: number | null;
   updated_at: string | null;
 }
 

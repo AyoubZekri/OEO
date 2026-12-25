@@ -11,6 +11,9 @@
 .tk-mfilters.tsk-mfilters3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .tsk-mfilters3 .tk-filter-btn { padding-inline: 9px; gap: 4px; }
 .tsk-mfilters3 .tk-filter-btn > svg:first-child { display: none; }
+/* The filters' text: small (its name and «الكل» or what is chosen) */
+.tsk-mfilters3 .tk-filter-btn small { font-size: 0.6rem; }
+.tsk-mfilters3 .tk-filter-btn strong { font-size: 0.74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Phones: one task / appointment per row */
 .tsk-mlist {
@@ -44,7 +47,7 @@
 }
 .tsk-mrow-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 /* The task and who does it, whole */
-.tsk-mrow-main strong { color: var(--tk-text); font-size: 0.92rem; font-weight: 800; line-height: 1.45; overflow-wrap: anywhere; }
+.tsk-mrow-main strong { color: var(--tk-text); font-size: 0.84rem; font-weight: 800; line-height: 1.45; overflow-wrap: anywhere; }
 .tsk-mrow-main small { color: var(--tk-muted); font-size: 0.76rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .tsk-mrow-main small b { font-weight: 700; direction: ltr; unicode-bidi: isolate; }
 .tsk-mrow-main small b.late { color: #ef4444; }
@@ -162,17 +165,17 @@ body.dark-mode .tsk-form.phone .tk-sec { box-shadow: none; border-color: var(--t
   gap: 8px;
   padding: 14px 16px;
   border-radius: 18px;
-  border: 1px solid var(--k-line);
+  border: 1.5px solid var(--k-line);
   background: var(--k-bg);
   box-shadow: 0 6px 18px -14px rgba(15, 23, 42, 0.35);
   cursor: pointer;
   overflow: hidden;
 }
 .tsk-hcard:active { transform: scale(0.99); }
-.tsk-hcard.kind-urgent { --k: #ef4444; --k-bg: #fef2f2; --k-line: #fecaca; }
-.tsk-hcard.kind-scheduled { --k: #f97316; --k-bg: #fff7ed; --k-line: #fed7aa; }
-.tsk-hcard.kind-voice { --k: #3b82f6; --k-bg: #eff6ff; --k-line: #bfdbfe; }
-.tsk-hcard.kind-normal { --k: #cbd5e1; --k-bg: #ffffff; --k-line: #e2e8f0; }
+.tsk-hcard.kind-urgent { --k: #ef4444; --k-bg: #fef2f2; --k-line: #fca5a5; }
+.tsk-hcard.kind-scheduled { --k: #f97316; --k-bg: #fff7ed; --k-line: #fdba74; }
+.tsk-hcard.kind-voice { --k: #3b82f6; --k-bg: #eff6ff; --k-line: #93c5fd; }
+.tsk-hcard.kind-normal { --k: #cbd5e1; --k-bg: #ffffff; --k-line: #cbd5e1; }
 body.dark-mode .tsk-hcard.kind-urgent { --k-bg: rgba(239, 68, 68, 0.12); --k-line: rgba(239, 68, 68, 0.35); }
 body.dark-mode .tsk-hcard.kind-scheduled { --k-bg: rgba(249, 115, 22, 0.12); --k-line: rgba(249, 115, 22, 0.35); }
 body.dark-mode .tsk-hcard.kind-voice { --k-bg: rgba(59, 130, 246, 0.12); --k-line: rgba(59, 130, 246, 0.35); }
@@ -213,7 +216,7 @@ body.dark-mode .tsk-hcard.kind-normal { --k: #64748b; --k-bg: var(--tk-card); --
 .tsk-hcard-title {
   margin: 2px 0 0;
   color: var(--tk-text);
-  font-size: 1rem;
+  font-size: 0.88rem;
   font-weight: 900;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -247,6 +250,8 @@ body.dark-mode .tsk-hcard.kind-normal { --k: #64748b; --k-bg: var(--tk-card); --
 .tsk-hcard-meta em { font-style: normal; opacity: 0.85; }
 .tsk-hcard-meta em::before { content: '· '; }
 .tsk-hcard-meta .late, .tsk-hcard-meta .late b { color: #ef4444; }
+/* Who: small and light (of little weight on the card) */
+.tsk-hcard-meta .tsk-hcard-who { font-size: 0.68rem; font-weight: 600; gap: 4px; opacity: 0.85; }
 .tsk-hcard-unread {
   color: #fff !important;
   background: #f97316;
@@ -319,9 +324,17 @@ body.dark-mode .tsk-hcard.kind-normal { --k: #64748b; --k-bg: var(--tk-card); --
 .tsk-ucards .tsk-hcard { --k-bg: var(--tk-card); --k-line: var(--tk-border); }
 
 /* A finished task (done or cancelled): a grey card, whatever its kind */
-.tsk-hcard.done { --k: #6B7280; --k-bg: #E5E7EB; --k-line: #D1D5DB; }
+.tsk-hcard.done { --k: #6B7280; --k-bg: #E5E7EB; --k-line: #9CA3AF; }
+/* Its frame: a clear grey edge and a thin light line inside, so it stands out from the page's grey */
+.tsk-hcard.done { border-width: 1.5px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 6px 18px -14px rgba(15, 23, 42, 0.35); }
 .tsk-hcard.done .tsk-hcard-kind { background: #D1D5DB; color: #4B5563; }
 .tsk-hcard.done .tsk-hcard-title { color: #6B7280; }
 body.dark-mode .tsk-hcard.done { --k: #64748b; --k-bg: rgba(148, 163, 184, 0.22); --k-line: rgba(148, 163, 184, 0.4); }
+body.dark-mode .tsk-hcard.done { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
 body.dark-mode .tsk-hcard.done .tsk-hcard-kind { background: rgba(148, 163, 184, 0.18); color: #94A3B8; }
 body.dark-mode .tsk-hcard.done .tsk-hcard-title { color: #94A3B8; }
+
+/* An open appointment card: its badge solid orange with a white beacon, as urgent's is red */
+.tsk-hcard.live-appt .tsk-hcard-kind { background: linear-gradient(135deg, #fb923c, #ea580c); color: #fff; box-shadow: 0 4px 10px -4px rgba(234, 88, 12, 0.7); }
+.tsk-hcard.live-appt .tsk-live { width: 7px; height: 7px; margin-inline-end: 2px; background: #fff !important; }
+.tsk-hcard.live-appt .tsk-live::after { background: #fff !important; }

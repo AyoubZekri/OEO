@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { editableNow } from '../../../../core/functions/editWindow';
 import { X, TrendingUp, Calendar, AlertCircle, Edit2, Trash2, Eye, Target, Handshake, ArrowRight } from 'lucide-react';
 import type { MemberModel } from '../member_model';
 import type { EvaluationRecord } from './evaluation_data';
@@ -164,12 +165,12 @@ export const EvaluationHistoryDialog: React.FC<EvaluationHistoryDialogProps> = (
                       <button onClick={() => setContractReviewFor(ev)} style={{ flex: 1, background: 'rgba(139, 92, 246, 0.1)', border: 'none', cursor: 'pointer', color: '#8b5cf6', minWidth: '40px', height: '40px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} title="المراجعة التعاقدية">
                         <Handshake size={18} />
                       </button>
-                      <button onClick={() => startEdit(ev)} style={{ flex: 1, background: 'rgba(16, 185, 129, 0.1)', border: 'none', cursor: 'pointer', color: '#10b981', minWidth: '40px', height: '40px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} title="تعديل">
+                      {editableNow(ev) && <button onClick={() => startEdit(ev)} style={{ flex: 1, background: 'rgba(16, 185, 129, 0.1)', border: 'none', cursor: 'pointer', color: '#10b981', minWidth: '40px', height: '40px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} title="تعديل">
                         <Edit2 size={18} />
-                      </button>
-                      <button onClick={() => onDelete && onDelete(ev.id)} style={{ flex: 1, background: 'rgba(239, 68, 68, 0.1)', border: 'none', cursor: 'pointer', color: 'var(--danger, #ef4444)', minWidth: '40px', height: '40px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} title="حذف">
+                      </button>}
+                      {editableNow(ev) && <button onClick={() => onDelete && onDelete(ev.id)} style={{ flex: 1, background: 'rgba(239, 68, 68, 0.1)', border: 'none', cursor: 'pointer', color: 'var(--danger, #ef4444)', minWidth: '40px', height: '40px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} title="حذف">
                         <Trash2 size={18} />
-                      </button>
+                      </button>}
                     </div>
                 </div>
               ))}

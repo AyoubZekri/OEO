@@ -18,7 +18,9 @@ export const MobileTaskFilters: React.FC<{
   onChange: (v: TaskFilterState) => void;
   /** The status choices (all of them by default) */
   statuses?: typeof STATUS_FILTERS;
-}> = ({ tasks, value, onChange, statuses = STATUS_FILTERS }) => {
+  /** Beside the search (the home page: «اليوم») */
+  aside?: React.ReactNode;
+}> = ({ tasks, value, onChange, statuses = STATUS_FILTERS, aside }) => {
   const set = (patch: Partial<TaskFilterState>) => onChange({ ...value, ...patch });
   const statusCount = (v: string) => tasks.filter(STATUS_FILTERS.find(f => f.value === v)!.test).length;
   const kindCount = (v: string) => tasks.filter(t => !v || t.kind === v).length;
@@ -42,11 +44,14 @@ export const MobileTaskFilters: React.FC<{
 
   return (
     <div className="tk-toolbar tsk-sticky-m">
-      <label className="tk-search">
-        <Search size={17} />
-        <input type="search" value={value.query} onChange={e => set({ query: e.target.value })} placeholder="بحث بالمهمة، المكلّف أو التاريخ..." />
-        {value.query && <button type="button" onClick={() => set({ query: '' })} aria-label="مسح البحث"><X size={15} /></button>}
-      </label>
+      <div className="tsk-search-row">
+        <label className="tk-search">
+          <Search size={17} />
+          <input type="search" value={value.query} onChange={e => set({ query: e.target.value })} placeholder="بحث بالمهمة، المكلّف أو التاريخ..." />
+          {value.query && <button type="button" onClick={() => set({ query: '' })} aria-label="مسح البحث"><X size={15} /></button>}
+        </label>
+        {aside}
+      </div>
       <div className="tk-mfilters tsk-mfilters3">
         {/* The home page's words: its status «الإنجاز», its kind «المهمة», its nature «التنفيذ» */}
         {sheet('الإنجاز', Filter, value.status, statuses.map(f => ({ value: f.value, label: f.label, hint: String(statusCount(f.value)) })), v => set({ status: v }))}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { editableNow } from '../../../core/functions/editWindow';
 import { createPortal } from 'react-dom';
 import { Star, CalendarDays, Inbox, Eye, Target, Handshake, Pencil, Trash2, Printer } from 'lucide-react';
 import { PrintSheet } from '../../widget/PrintSheet';
@@ -64,8 +65,8 @@ export const MemberEvaluationsPanel: React.FC<{
     { key: 'print', label: 'طباعة', icon: Printer, color: '#ea580c', onClick: () => setPrinting(ev) },
     { key: 'program', label: 'برنامج التحسين', icon: Target, color: '#f59e0b', onClick: () => setOpened({ ev, what: 'program' }) },
     { key: 'contract', label: 'المراجعة التعاقدية', icon: Handshake, color: '#8b5cf6', onClick: () => setOpened({ ev, what: 'contract' }) },
-    ...(onEdit ? [{ key: 'edit', label: 'تعديل', icon: Pencil, color: '#10b981', onClick: () => onEdit(ev) }] : []),
-    ...(onDelete ? [{ key: 'delete', label: 'حذف', icon: Trash2, danger: true, onClick: () => onDelete(ev.id) }] : []),
+    ...(onEdit && editableNow(ev) ? [{ key: 'edit', label: 'تعديل', icon: Pencil, color: '#10b981', onClick: () => onEdit(ev) }] : []),
+    ...(onDelete && editableNow(ev) ? [{ key: 'delete', label: 'حذف', icon: Trash2, danger: true, onClick: () => onDelete(ev.id) }] : []),
   ];
   const [items, setItems] = useState<EvaluationRecord[] | null>(null);
   const isMobile = useIsMobile();
