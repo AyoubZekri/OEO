@@ -6,7 +6,7 @@ import { PageLoader } from '../../shared/PageLoader';
 import { StateIcon } from '../../widget/StateIcon';
 import type { HonorsController } from '../../Screen/Honors/useHonors';
 import { HonorOverlays } from '../../Screen/Honors/parts/HonorOverlays';
-import { HonorWhen, HonorWho, KindBadge } from '../../Screen/Honors/parts/HonorBits';
+import { HonorWho, KindBadge } from '../../Screen/Honors/parts/HonorBits';
 import { KIND_FILTER, filterHonors, type HonorKind } from '../../Screen/Honors/honorUtils';
 
 // Phone version of «سجلّ الوفاء والتحفيز»: the search, the kind, then each line as a card
@@ -47,7 +47,6 @@ export const MobileHonors: React.FC<{ c: HonorsController }> = ({ c }) => {
                 <p className="hn-card-text">{h.contribution}</p>
                 <footer className="hn-card-foot">
                   <span className="hn-card-award"><Award size={16} />{h.appreciation}</span>
-                  <HonorWhen h={h} />
                 </footer>
               </article>
             ))}

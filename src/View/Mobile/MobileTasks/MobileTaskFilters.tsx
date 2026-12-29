@@ -1,7 +1,7 @@
 import React from 'react';
 import { Search, X, Filter, ChevronDown, Shapes, Layers } from 'lucide-react';
 import { MobileSelect } from '../widgets/MobileSelect';
-import { KIND_FILTERS, NATURE_FILTERS, STATUS_FILTERS, type Task } from '../../Screen/Tasks/taskUtils';
+import { KIND_FILTERS, kindOf, NATURE_FILTERS, STATUS_FILTERS, type Task } from '../../Screen/Tasks/taskUtils';
 
 export interface TaskFilterState {
   query: string;
@@ -23,7 +23,7 @@ export const MobileTaskFilters: React.FC<{
 }> = ({ tasks, value, onChange, statuses = STATUS_FILTERS, aside }) => {
   const set = (patch: Partial<TaskFilterState>) => onChange({ ...value, ...patch });
   const statusCount = (v: string) => tasks.filter(STATUS_FILTERS.find(f => f.value === v)!.test).length;
-  const kindCount = (v: string) => tasks.filter(t => !v || t.kind === v).length;
+  const kindCount = (v: string) => tasks.filter(t => !v || kindOf(t) === v).length;
 
   const sheet = (label: string, icon: typeof Filter, current: string, options: { value: string; label: string; hint?: string }[], pick: (v: string) => void) => (
     <MobileSelect

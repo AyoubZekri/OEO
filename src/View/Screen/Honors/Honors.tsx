@@ -10,14 +10,14 @@ import { PageLoader } from '../../shared/PageLoader';
 import { MobileHonors } from '../../Mobile/MobileHonors/MobileHonors';
 import { useHonors } from './useHonors';
 import { HonorOverlays } from './parts/HonorOverlays';
-import { HonorWhen, HonorWho, KindBadge } from './parts/HonorBits';
+import { HonorWho, KindBadge } from './parts/HonorBits';
 import { KIND_FILTER, filterHonors, type HonorKind } from './honorUtils';
 import '../../shared/kit.css';
 import '../Tasks/Tasks.css';
 import '../Goals/Goals.css';
 import './Honors.css';
 
-// «سجلّ الوفاء والتحفيز»: who was honoured, what they gave, the appreciation and its day, in a table
+// «سجلّ الوفاء والتحفيز»: who was honoured, what they gave, the appreciation, in a table
 export const Honors: React.FC = () => {
   const c = useHonors();
   const isMobile = useIsMobile();
@@ -60,7 +60,6 @@ export const Honors: React.FC = () => {
                     <th>ماذا قدّم</th>
                     <th>نوع التقدير</th>
                     <th>النوع</th>
-                    <th>تاريخ التكريم</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -70,7 +69,6 @@ export const Honors: React.FC = () => {
                       <td data-label="ماذا قدّم" className="hn-text">{h.contribution}</td>
                       <td data-label="نوع التقدير" className="hn-text">{h.appreciation}</td>
                       <td data-label="النوع"><KindBadge h={h} /></td>
-                      <td data-label="تاريخ التكريم"><HonorWhen h={h} /></td>
                     </tr>
                   ))}
                 </tbody>

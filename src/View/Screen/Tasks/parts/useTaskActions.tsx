@@ -46,7 +46,7 @@ export const useTaskActions = (c: TasksAdmin, mobile: boolean, withSelection = f
         />
       )}
       {c.form && (c.form.voice
-        ? <VoiceTaskForm c={c} task={c.form.task} mobile={mobile} />
+        ? <VoiceTaskForm key={c.form.task?.id ?? 'new'} c={c} task={c.form.task} mobile={mobile} />
         : <TaskForm c={c} task={c.form.task} mobile={mobile} />)}
       {sharing && <TaskShareDialog tasks={sharing} mobile={mobile} onClose={() => setSharing(null)} />}
       {toDelete && (

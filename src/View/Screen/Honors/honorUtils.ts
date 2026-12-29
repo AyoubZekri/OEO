@@ -9,8 +9,6 @@ export type HonorKind = 'loyalty' | 'motivation';
 
 /** A member of the club who can be honoured */
 export interface HonorMember { id: number; name: string }
-/** A meeting an honour can be given in */
-export interface HonorMeeting { id: number; topic: string; date: string }
 
 export interface Honor {
   id: number;
@@ -20,25 +18,18 @@ export interface Honor {
   /** null: from outside, or the member was deleted since */
   individual_id: number | null;
   name: string;
-  /** The signed-in user is the one honoured */
-  mine?: boolean;
   /** What they gave */
   contribution: string;
   /** The appreciation they received */
   appreciation: string;
-  /** Its day («2026-12-20»): the meeting's when it was given in one */
-  date: string;
-  meeting: HonorMeeting | null;
   created_at: string | null;
   /** Anyone but a supervisor: edited or deleted until then only (ms); null: no limit */
   editable_until?: number | null;
 }
 
-export interface HonorOptions { members: HonorMember[]; meetings: HonorMeeting[] }
-
 export const honorApi = {
   list: async (): Promise<Honor[]> => (await client.get('/honors')).data.data,
-  options: async (): Promise<HonorOptions> => (await client.get('/honors/options')).data.data,
+  members: async (): Promise<HonorMember[]> => (await client.get('/honors/options')).data.data.members,
   save: async (data: Record<string, any>): Promise<Honor> =>
     (await client.post(data.id ? '/honors/update' : '/honors/create', data)).data.data,
   /** Several at once; the ones deleted (those past their ten minutes stay) */
@@ -58,15 +49,12 @@ export const KIND_FILTER: { value: '' | HonorKind; label: string }[] = [
   { value: 'motivation', label: KIND_META.motivation.label },
 ];
 
-/** «2026-12-20» → «2026/12/20» */
-export const dayText = (day: string) => day.slice(0, 10).replace(/-/g, '/');
+/** The latest first, as the server sends them */
+export const sortHonors = (list: Honor[]) => [...list].sort((a, b) => b.id - a.id);
 
-/** The latest day first, as the server sends them */
-export const sortHonors = (list: Honor[]) => [...list].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-
-/** Search in the name, what they gave, the appreciation and the meeting; and one kind only */
+/** Search in the name, what they gave, and the appreciation; and one kind only */
 export const filterHonors = (list: Honor[], query: string, kind: '' | HonorKind) => {
   const q = query.trim().toLowerCase();
   return list.filter(h => (!kind || h.kind === kind)
-    && (!q || [h.name, h.contribution, h.appreciation, h.meeting?.topic || ''].some(t => t.toLowerCase().includes(q))));
+    && (!q || [h.name, h.contribution, h.appreciation].some(t => t.toLowerCase().includes(q))));
 };

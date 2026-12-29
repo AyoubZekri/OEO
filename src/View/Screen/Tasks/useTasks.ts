@@ -153,16 +153,19 @@ export const useTasksAdmin = (list: 'tasks' | 'templates' | 'upcoming') => {
     if (!users.length) client.get('/tasks/users').then(r => setUsers(listOf<TaskUser>(r.data))).catch(() => undefined);
   };
 
-  /** Saved: the lists are reloaded (an appointment may have created its first task) */
-  const save = async (data: TaskPayload) => {
+  /** Saved: the lists are reloaded (an appointment may have created its first task); keep: the form stays open */
+  const save = async (data: TaskPayload, keep = false): Promise<Task | void> => {
+    let saved: Task | undefined;
     try {
       const sent = body(data);
-      await client.post(data.id ? '/tasks/update' : '/tasks/create', sent, sent instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined);
+      const res = await client.post(data.id ? '/tasks/update' : '/tasks/create', sent, sent instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined);
+      saved = res.data?.data as Task | undefined;
     } catch (e) {
       throw new Error(errorText(e, 'تعذر حفظ المهمة'), { cause: e });
     }
-    setForm(null);
+    if (!keep) setForm(null);
     await load();
+    return saved;
   };
 
   const replace = (t: Task) => setTasks(list => list.map(x => (x.id === t.id ? t : x)));

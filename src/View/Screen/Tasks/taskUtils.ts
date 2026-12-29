@@ -121,6 +121,13 @@ export const KIND_META: Record<TaskKind, { label: string; hint: string; tone: st
   scheduled: { label: 'موعد', hint: 'مع حدث أو دورية', tone: 'orange', icon: CalendarClock },
 };
 
+/**
+ * The kind shown in the lists, one of three: urgent, an appointment (an event's, periodic, dated, or a voice one), or
+ * normal (voice notes and reminders too)
+ */
+export const kindOf = (t: Pick<Task, 'kind' | 'appointment'>): Exclude<TaskKind, 'voice'> =>
+  (t.kind === 'urgent' ? 'urgent' : t.kind === 'scheduled' || t.appointment ? 'scheduled' : 'normal');
+
 export const NATURE_META: Record<TaskNature, { label: string; icon: LucideIcon }> = {
   internal: { label: 'داخلية', icon: Building2 },
   external: { label: 'خارجية', icon: MapPinned },
@@ -301,10 +308,10 @@ export const NATURE_FILTERS = [
   ...(Object.keys(NATURE_META) as TaskNature[]).map(n => ({ value: n, label: NATURE_META[n].label })),
 ];
 
-/** The kind filter: all, or normal / urgent / voice note / appointment */
+/** The kind filter: all, or urgent / appointment / normal */
 export const KIND_FILTERS = [
   { value: '', label: 'كل الأنواع' },
-  ...(['normal', 'urgent', 'voice', 'scheduled'] as TaskKind[]).map(k => ({ value: k, label: KIND_META[k].label })),
+  ...(['urgent', 'scheduled', 'normal'] as TaskKind[]).map(k => ({ value: k, label: KIND_META[k].label })),
 ];
 
 /** A date as it may be typed in the search: «2026/10/25 15:00» and «25/10/2026» */
@@ -326,7 +333,7 @@ export const filterTasks = (tasks: Task[], status: string, query: string, nature
   const q = /^[\d\s/.:-]+$/.test(raw) ? raw.replace(/[-.]/g, '/') : raw;
   return tasks
     .filter(test)
-    .filter(t => (!nature || t.nature === nature) && (!kind || t.kind === kind))
+    .filter(t => (!nature || t.nature === nature) && (!kind || kindOf(t) === kind))
     .filter(t => !q || matches(t, q));
 };
 
@@ -359,8 +366,8 @@ export const countTasks = (tasks: Task[]) => ({
   done: tasks.filter(t => t.status === 'done').length,
 });
 
-/** The home page's order: urgent, appointments (events and periodic), voice notes, then normal tasks */
-const KIND_ORDER: Record<TaskKind, number> = { urgent: 0, scheduled: 1, voice: 2, normal: 3 };
+/** The home page's order: urgent, appointments, then normal tasks */
+const KIND_ORDER = { urgent: 0, scheduled: 1, normal: 2 };
 
 /** What the home page may show: an appointment's task only once its alert time came (the others at once) */
 export const onHome = (tasks: Task[], now = Date.now()) => tasks.filter(t => hasArrived(t, now));
@@ -368,7 +375,7 @@ export const onHome = (tasks: Task[], now = Date.now()) => tasks.filter(t => has
 /** The home page: the open tasks whose time came (by kind; in it, unread messages first, late first, nearest deadline), then the archive */
 export const homeTasks = (tasks: Task[], now = Date.now()) => ({
   live: onHome(tasks, now).filter(isOpen).sort((a, b) => {
-    const k = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
+    const k = KIND_ORDER[kindOf(a)] - KIND_ORDER[kindOf(b)];
     if (k) return k;
     // In its kind: those with a message not read yet first
     const u = unreadFirst(a, b);

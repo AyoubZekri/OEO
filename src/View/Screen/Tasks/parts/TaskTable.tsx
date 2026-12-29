@@ -2,7 +2,7 @@ import React from 'react';
 import { MessageCircle, AlertTriangle, CalendarClock, Check, Lock } from 'lucide-react';
 import { ActionsMenu, type ActionsMenuItem } from '../../../widget/ActionsMenu';
 import {
-  dateText, isOpen, KIND_META, NATURE_META, showSoon, sourceMeta, type Task,
+  dateText, isOpen, KIND_META, kindOf, NATURE_META, showSoon, sourceMeta, type Task,
 } from '../taskUtils';
 import { initials } from '../../../shared/dates';
 import { KindBadge, StatusBadge, TaskChatButton } from './TaskCard';
@@ -50,7 +50,7 @@ export const TaskTable: React.FC<{
             <>
               <strong>
                 {picked && <span className="tsk-pick" aria-label="محددة"><Check size={12} strokeWidth={3} /></span>}
-                {tint && (t.kind === 'urgent' || t.kind === 'scheduled') && isOpen(t) && <span className="tsk-live" aria-hidden="true" />}
+                {tint && kindOf(t) !== 'normal' && isOpen(t) && <span className="tsk-live" aria-hidden="true" />}
                 {t.is_private && !t.is_reminder && !t.appointment && <Lock size={13} className="tsk-private" aria-label="مهمة خاصة" />}
                 <span className="tsk-clip">{t.title}</span>
                 {!onChat && t.unread > 0 && <span className="tsk-unread" title="رسائل جديدة"><MessageCircle size={13} />{t.unread} جديدة</span>}
@@ -62,7 +62,7 @@ export const TaskTable: React.FC<{
           return (
             <tr
               key={t.id}
-              className={`tk-row ${isOpen(t) ? '' : 'done'} ${tint ? `tsk-tint-${t.kind}` : ''} ${t.unread > 0 ? 'has-new' : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''} ${upcoming ? `tsk-urow ${t.source === 'periodic' ? 'periodic' : ''}` : ''}`}
+              className={`tk-row ${isOpen(t) ? '' : 'done'} ${tint ? `tsk-tint-${kindOf(t)}` : ''} ${t.unread > 0 ? 'has-new' : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''} ${upcoming ? `tsk-urow ${t.source === 'periodic' ? 'periodic' : ''}` : ''}`}
               tabIndex={0}
               {...(select ? select.rowProps(t, open) : { onClick: open })}
               onKeyDown={e => { if (e.key === 'Enter') open(); }}

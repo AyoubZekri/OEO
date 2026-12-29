@@ -1,6 +1,6 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
-import { KIND_META, shownStatus, sourceMeta, type Task } from '../taskUtils';
+import { KIND_META, kindOf, shownStatus, type Task } from '../taskUtils';
 
 /** A task's conversation, right on its card / row: opens it; its new messages counted on it (pulsing) */
 export const TaskChatButton: React.FC<{ task: Task; onChat: (t: Task) => void }> = ({ task: t, onChat }) => (
@@ -23,8 +23,9 @@ export const StatusBadge: React.FC<{ task: Task }> = ({ task }) => {
   return s ? <span className={`tk-badge tone-${s.tone}`}><s.icon size={13} />{s.label}</span> : <span className="tk-muted">—</span>;
 };
 
-/** Normal / urgent / voice note, or the event / periodic appointment it comes from */
+/** Urgent, appointment or normal (on grey) */
 export const KindBadge: React.FC<{ task: Task }> = ({ task: t }) => {
-  const src = sourceMeta(t);
-  return <span className={`tk-badge soft tone-${t.kind === 'normal' ? 'slate' : KIND_META[t.kind].tone}`}><src.icon size={12} />{src.label}</span>;
+  const kind = kindOf(t);
+  const meta = KIND_META[kind];
+  return <span className={`tk-badge ${kind === 'normal' ? 'tsk-plain' : `soft tone-${meta.tone}`}`}><meta.icon size={12} />{meta.label}</span>;
 };

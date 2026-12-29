@@ -1,6 +1,6 @@
 /* The loyalty and encouragement register (beside the goals' cards and the kit) */
 
-/* Desktop form: the members' and meetings' lists open over the dialog's edge */
+/* Desktop form: the members' list opens over the dialog's edge */
 .tk-dialog:has(.hn-form),
 .tk-dialog:has(.hn-form) .dialog-body { overflow: visible; max-height: none; }
 .tk-dialog:has(.hn-form) .dialog-header { border-radius: 20px 20px 0 0; }
@@ -21,9 +21,6 @@
 .hn-who b { min-width: 0; font-size: 0.95rem; font-weight: 800; white-space: normal; overflow-wrap: anywhere; color: var(--tk-text); }
 
 .tk-table td.hn-text { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.hn-when { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 0.88rem; font-weight: 700; }
-.hn-when small { display: inline-flex; align-items: center; gap: 4px; color: var(--tk-muted); font-size: 0.76rem; font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
 
 .hn-details-top { flex-direction: row; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 

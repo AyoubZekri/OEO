@@ -11,7 +11,8 @@ import { playAlertSound } from './alertSound';
 
 // The notifications' channel (the server sends to it): heard, at the top of the screen, on the lock screen
 // Its sound is the app's own (res/raw/oeo_alert.wav): some phones play no sound with their default one.
-// A channel's sound cannot be changed once made: a new channel («alerts» was the one before, without it).
+// A channel's sound cannot be changed once made: a new channel («alerts» was the one before, without it). It is kept by the
+// file's name, so a new recording in the same file is heard without a new channel.
 const CHANNEL = 'oeo_alerts';
 const OLD_CHANNEL = 'alerts';
 

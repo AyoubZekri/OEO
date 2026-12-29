@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useCan } from '../../../core/functions/useCan';
 import { showSnackbar } from '../../../core/functions/Snacpar';
 import { useTaskSelection } from '../Tasks/parts/useTaskSelection';
-import { apiError, honorApi, sortHonors, type Honor, type HonorOptions } from './honorUtils';
+import { apiError, honorApi, sortHonors, type Honor, type HonorMember } from './honorUtils';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- form bodies are plain JSON */
 
@@ -13,7 +13,7 @@ export const useHonors = () => {
   const can = (action: string) => canDo('honors', action);
 
   const [honors, setHonors] = useState<Honor[]>([]);
-  const [options, setOptions] = useState<HonorOptions>({ members: [], meetings: [] });
+  const [members, setMembers] = useState<HonorMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   // The form: null closed, { honor: null } a new line
@@ -26,9 +26,9 @@ export const useHonors = () => {
     setLoading(true);
     setError('');
     try {
-      const [list, opts] = await Promise.all([honorApi.list(), honorApi.options()]);
+      const [list, people] = await Promise.all([honorApi.list(), honorApi.members()]);
       setHonors(list);
-      setOptions(opts);
+      setMembers(people);
     } catch (e) {
       setError(apiError(e, 'تعذر تحميل السجلّ'));
     } finally {
@@ -39,7 +39,7 @@ export const useHonors = () => {
   /* eslint-disable-next-line react-hooks/set-state-in-effect -- loading the list from the server */
   useEffect(() => { load(); }, [load]);
 
-  // ?honor=ID (from an alert): its details open once the list is there
+  // ?honor=ID (from a notification sent before): its details open once the list is there
   const [params, setParams] = useSearchParams();
   const linked = Number(params.get('honor')) || null;
   useEffect(() => {
@@ -72,7 +72,7 @@ export const useHonors = () => {
   };
 
   return {
-    can, honors, options, loading, error, reload: load, select,
+    can, honors, members, loading, error, reload: load, select,
     form, openForm: (honor: Honor | null = null) => setForm({ honor }), closeForm: () => setForm(null),
     viewing, openHonor: (h: Honor) => setViewing(h), closeHonor: () => setViewing(null),
     save, remove,

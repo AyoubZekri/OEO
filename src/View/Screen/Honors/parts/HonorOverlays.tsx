@@ -1,11 +1,11 @@
 import React from 'react';
-import { Award, CalendarDays, Gift } from 'lucide-react';
+import { Award, Gift } from 'lucide-react';
 import { SidePanel } from '../../../shared/SidePanel';
 import { TaskSelectionBar } from '../../Tasks/parts/TaskSelection';
 import type { HonorsController } from '../useHonors';
 import type { Honor } from '../honorUtils';
 import { HonorForm } from './HonorForm';
-import { HonorWhen, HonorWho, KindBadge } from './HonorBits';
+import { HonorWho, KindBadge } from './HonorBits';
 
 /** One line in full */
 const HonorDetails: React.FC<{ c: HonorsController; honor: Honor; mobile: boolean }> = ({ c, honor: h, mobile }) => (
@@ -22,16 +22,10 @@ const HonorDetails: React.FC<{ c: HonorsController; honor: Honor; mobile: boolea
         <h3><Gift size={16} />ماذا قدّم</h3>
         <p className="gl-details-goal">{h.contribution}</p>
       </section>
-      <div className="gl-details-facts">
-        <section className="tk-card-box">
-          <h3><Award size={16} />نوع التقدير</h3>
-          <p className="gl-details-goal">{h.appreciation}</p>
-        </section>
-        <section className="tk-card-box">
-          <h3><CalendarDays size={16} />تاريخ التكريم</h3>
-          <HonorWhen h={h} />
-        </section>
-      </div>
+      <section className="tk-card-box">
+        <h3><Award size={16} />نوع التقدير</h3>
+        <p className="gl-details-goal">{h.appreciation}</p>
+      </section>
     </div>
   </SidePanel>
 );

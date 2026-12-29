@@ -14,7 +14,7 @@ import { useTaskActions } from './parts/useTaskActions';
 import { VOICE_NOTES } from './parts/voiceNote';
 import { TaskSelectionBar } from './parts/TaskSelection';
 import { useTaskSelection } from './parts/useTaskSelection';
-import { filterTasks, homeTasks, KIND_FILTERS, NATURE_FILTERS, onHome, presentStatusFilters, STATUS_FILTERS } from './taskUtils';
+import { filterTasks, homeTasks, KIND_FILTERS, kindOf, NATURE_FILTERS, onHome, presentStatusFilters, STATUS_FILTERS } from './taskUtils';
 import '../../shared/kit.css';
 import '../Travels/Travels.css';
 import '../Debts/Debts.css';
@@ -54,7 +54,7 @@ export const HomeTasks: React.FC = () => {
   const shown = onHome(c.tasks, now);
   const { live, archive } = homeTasks(filterTasks(shown, status, query, nature, kind), now);
   const statusCount = (v: string) => shown.filter(STATUS_FILTERS.find(f => f.value === v)!.test).length;
-  const kindCount = (v: string) => shown.filter(t => !v || t.kind === v).length;
+  const kindCount = (v: string) => shown.filter(t => !v || kindOf(t) === v).length;
   // A filter changed: the archive from its first page
   const pick = (set: (v: string) => void) => (v: string) => { set(v === 'all' ? '' : v); setArchivePage(1); };
   const archiveShown = archive.slice((archivePage - 1) * ARCHIVE_PAGE, archivePage * ARCHIVE_PAGE);

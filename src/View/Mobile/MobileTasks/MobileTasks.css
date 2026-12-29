@@ -200,7 +200,8 @@ body.dark-mode .tsk-hcard.kind-normal { --k: #64748b; --k-bg: var(--tk-card); --
   font-size: 0.74rem;
   font-weight: 900;
 }
-.tsk-hcard.kind-normal .tsk-hcard-kind { background: var(--tk-field); color: var(--tk-muted); }
+.tsk-hcard.kind-normal .tsk-hcard-kind { background: #B4BBC6; color: #1F2937; }
+body.dark-mode .tsk-hcard.kind-normal .tsk-hcard-kind { background: rgba(148, 163, 184, 0.32); color: #E2E8F0; }
 .tsk-hcard.live .tsk-hcard-kind { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 4px 10px -4px rgba(220, 38, 38, 0.7); }
 .tsk-hcard.live .tsk-live { width: 7px; height: 7px; margin-inline-end: 2px; background: #fff; }
 .tsk-hcard.live .tsk-live::after { background: #fff; }

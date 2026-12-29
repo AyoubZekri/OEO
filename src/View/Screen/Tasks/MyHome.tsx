@@ -12,7 +12,7 @@ import { TaskChatDialog, TaskDetails } from './parts/TaskDetails';
 import { taskMenu } from './parts/taskMenu';
 import { TaskForm } from './parts/TaskForm';
 import { confirmDelete } from '../../shared/confirmDelete';
-import { filterTasks, homeTasks, KIND_FILTERS, NATURE_FILTERS, onHome, presentStatusFilters, shortTitle, STATUS_FILTERS, type Task } from './taskUtils';
+import { filterTasks, homeTasks, KIND_FILTERS, kindOf, NATURE_FILTERS, onHome, presentStatusFilters, shortTitle, STATUS_FILTERS, type Task } from './taskUtils';
 import '../../shared/kit.css';
 import '../Travels/Travels.css';
 import '../Debts/Debts.css';
@@ -63,7 +63,7 @@ export const MyHome: React.FC = () => {
   const { live, archive } = homeTasks(filterTasks(shown, status, query, nature, kind), now);
   const archiveShown = archive.slice((archivePage - 1) * ARCHIVE_PAGE, archivePage * ARCHIVE_PAGE);
   const statusCount = (v: string) => shown.filter(STATUS_FILTERS.find(f => f.value === v)!.test).length;
-  const kindCount = (v: string) => shown.filter(t => !v || t.kind === v).length;
+  const kindCount = (v: string) => shown.filter(t => !v || kindOf(t) === v).length;
   const pick = (set: (v: string) => void) => (v: string) => { set(v === 'all' ? '' : v); setArchivePage(1); };
 
   return (

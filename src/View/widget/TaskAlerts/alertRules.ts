@@ -8,7 +8,6 @@ import type { Meeting } from '../../Screen/Meetings/meeting_model';
 import type { Travel } from '../../Screen/Travels/travelUtils';
 import type { PlayerMedicalRecord } from '../../Screen/Medical/medical_model';
 import type { Debt } from '../../Screen/Debts/debtUtils';
-import { KIND_META as HONOR_KIND, type Honor } from '../../Screen/Honors/honorUtils';
 import { typeMeta as feedbackType, type Feedback } from '../../Screen/Feedback/feedbackUtils';
 import { dueText as taskDueText, isOpen as taskOpen, STATUS_META as TASK_STATUS, type EventType, type Task } from '../../Screen/Tasks/taskUtils';
 import { moneyText } from '../../Mobile/MobileContracts/contractUtils';
@@ -52,14 +51,12 @@ export type MedicalAlertKind = 'med_new' | 'med_stage' | 'med_recovered' | 'med_
   | 'mgr_med_exam' | 'mgr_med_exam_late' | 'mgr_med_initial' | 'mgr_med_return';
 /** Debts (loans and purchases on credit) not fully paid: the repayment date near, today, passed */
 export type DebtAlertKind = 'debt_soon' | 'debt_due' | 'debt_late';
-/** The loyalty and encouragement register: an honour given tomorrow */
-export type HonorAlertKind = 'honor_soon';
 /** Members' opinions: a reply to mine; new ones and ones still without a reply (management) */
 export type FeedbackAlertKind = 'fb_replied' | 'mgr_fb_new' | 'mgr_fb_waiting';
 /** Tasks: given to me (new, its alert time, deadline near, late, a message / a status change); the management: late, a message from the member */
 export type TaskAlertKind = 'task_new' | 'task_alert' | 'task_due' | 'task_late' | 'task_msg'
   | 'mgr_task_alert' | 'mgr_task_due' | 'mgr_task_urgent' | 'mgr_task_late' | 'mgr_task_msg';
-export type AlertKind = TaskAlertKind | FeedbackAlertKind | DebtAlertKind | HonorAlertKind | DisciplinaryAlertKind | TrainingAlertKind | MatchAlertKind | AbsenceAlertKind | MeetingAlertKind | TravelAlertKind | MedicalAlertKind;
+export type AlertKind = TaskAlertKind | FeedbackAlertKind | DebtAlertKind | DisciplinaryAlertKind | TrainingAlertKind | MatchAlertKind | AbsenceAlertKind | MeetingAlertKind | TravelAlertKind | MedicalAlertKind | 'honor_meeting';
 
 export interface AppAlert {
   /** Changes when the reason or the deadline changes, so a new alert reopens a minimized stack */
@@ -85,9 +82,10 @@ export interface AppAlert {
     | { type: 'travel'; id: number; space: 'personal' | 'management' }
     | { type: 'medical'; id: number; space: 'personal' | 'management' }
     | { type: 'debt'; id: number; kind: 'loan' | 'purchase' }
-    | { type: 'honor'; id: number }
     | { type: 'feedback'; id: number; space: 'personal' | 'management' }
-    | { type: 'task'; id: number; space: 'personal' | 'management' };
+    | { type: 'task'; id: number; space: 'personal' | 'management' }
+    /** The honours register */
+    | { type: 'honor' };
   /** Something that happened (created, decided, replied): opening it marks it seen. Otherwise it stays while its reason holds */
   event?: boolean;
 }
@@ -1234,18 +1232,6 @@ export const debtAlerts = (debts: Debt[], now = Date.now()): AppAlert[] => debts
   .sort((a, b) => a.days - b.days)
   .map(x => x.alert);
 
-/** An honour is recalled the day before (its own day, or its meeting's), from this hour */
-const HONOR_HOUR = 8;
-
-/** Tomorrow's honours, for who sees the register (never the one honoured). A new day is a new alert */
-export const honorAlerts = (honors: Honor[], now = Date.now()): AppAlert[] => honors
-  .filter(h => !h.mine && new Date(now).getHours() >= HONOR_HOUR && daysTo(h.date, now) === 1)
-  .map(h => ({
-    key: `honor:soon:${h.id}:${h.date}`, kind: 'honor_soon', heading: h.name, title: 'تكريم غداً',
-    detail: [HONOR_KIND[h.kind].label, clip(h.appreciation), h.meeting ? `في اجتماع: ${h.meeting.topic}` : ''].filter(Boolean).join(' · '),
-    tone: 'violet', target: { type: 'honor', id: h.id },
-  }));
-
 /** A member's opinion still without a reply is recalled to the management after this many days */
 export const FEEDBACK_WAITING_DAYS = 3;
 
@@ -1413,3 +1399,19 @@ export const managerTaskAlerts = (tasks: Task[], me: string | number | undefined
     }
     return out;
   });
+
+/** A meeting as the honours register's reminder reads it */
+export interface HonorMeeting { id: number | string; topic: string; date: string; time: string }
+
+/** «سجلّ الوفاء والتحفيز» at every meeting (for who sees the register): a day before, an hour before, then during it (two hours) */
+export const honorMeetingAlerts = (meetings: HonorMeeting[], now = Date.now()): AppAlert[] => meetings.flatMap(m => {
+  const start = meetStart(m)?.getTime() ?? NaN;
+  if (Number.isNaN(start) || start - now > 24 * 3600 * 1000 || now - start >= 2 * 3600 * 1000) return [];
+  const stage = start <= now ? 'live' : start - now <= 3600 * 1000 ? 'hour' : 'day';
+  const say = { live: 'الاجتماع جارٍ الآن', hour: 'اجتماع خلال ساعة', day: 'اجتماع قريب' }[stage];
+  return [{
+    key: `honor:${stage}:${m.id}:${m.date}:${m.time}`, kind: 'honor_meeting' as const, heading: m.topic, title: `سجلّ الوفاء والتحفيز: ${say}`,
+    detail: `${m.date.slice(0, 10).replace(/-/g, '/')} ${(m.time || '').slice(0, 5)} · ${stage === 'live' ? 'سجّل التكريمات' : 'حضّر التكريمات'}`,
+    tone: stage === 'day' ? 'amber' as const : 'red' as const, target: { type: 'honor' as const },
+  }];
+});

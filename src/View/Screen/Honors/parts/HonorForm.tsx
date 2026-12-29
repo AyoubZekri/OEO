@@ -1,24 +1,19 @@
 import React, { useState } from 'react';
-import { ArrowRight, Award, Briefcase, Building2, CalendarDays, Gift, Loader2, Save, UserRound, Users } from 'lucide-react';
+import { ArrowRight, Award, Building2, Gift, Loader2, Save, UserRound, Users } from 'lucide-react';
 import { SidePanel } from '../../../shared/SidePanel';
-import { AppSelect, UserPicker } from '../../../shared/FormBits';
-import { DateInput } from '../../../shared/DateInput';
+import { UserPicker } from '../../../shared/FormBits';
 import { StepPicker } from '../../Tasks/parts/TaskForm';
 import { showSnackbar } from '../../../../core/functions/Snacpar';
 import type { HonorsController } from '../useHonors';
-import { KIND_META, dayText, type Honor, type HonorKind } from '../honorUtils';
+import { KIND_META, type Honor, type HonorKind } from '../honorUtils';
 
 type Step = 'side' | 'who' | 'kind' | 'details';
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 const warn = (text: string) => showSnackbar('خطأ', text, '#ef4444');
 
 /**
  * A new line, one dialog after the other: from inside the club or outside, who (a member picked, or a name written),
- * loyalty or encouragement, then what they gave, the appreciation and its day (or its meeting). Editing opens on the
+ * loyalty or encouragement, then what they gave, and the appreciation. Editing opens on the
  * last one, its two buttons going back to who and to the kind.
  */
 export const HonorForm: React.FC<{ c: HonorsController; honor: Honor | null; mobile: boolean }> = ({ c, honor, mobile }) => {
@@ -29,15 +24,12 @@ export const HonorForm: React.FC<{ c: HonorsController; honor: Honor | null; mob
   const [kind, setKind] = useState<HonorKind | undefined>(honor?.kind);
   const [contribution, setContribution] = useState(honor?.contribution || '');
   const [appreciation, setAppreciation] = useState(honor?.appreciation || '');
-  const [when, setWhen] = useState<'date' | 'meeting'>(honor?.meeting ? 'meeting' : 'date');
-  const [date, setDate] = useState(honor?.date || today());
-  const [meeting, setMeeting] = useState(honor?.meeting ? String(honor.meeting.id) : '');
   const [saving, setSaving] = useState(false);
 
   const title = honor ? 'تعديل التكريم' : 'تكريم جديد';
   // A member deleted since: the line keeps their name, and can be saved as it is
   const gone = !!honor && honor.is_member && !honor.individual_id && inside && !member;
-  const who = inside ? (c.options.members.find(m => String(m.id) === member)?.name || (honor?.is_member ? honor.name : '')) : name.trim();
+  const who = inside ? (c.members.find(m => String(m.id) === member)?.name || (honor?.is_member ? honor.name : '')) : name.trim();
 
   if (step === 'side') {
     return (
@@ -77,7 +69,7 @@ export const HonorForm: React.FC<{ c: HonorsController; honor: Honor | null; mob
       >
         <div className="tk-form calm hn-form">
           {inside ? (
-            <UserPicker mobile={mobile} label="العضو" icon={UserRound} value={member} users={c.options.members} placeholder={gone ? honor.name : ''} onChange={setMember} />
+            <UserPicker mobile={mobile} label="العضو" icon={UserRound} value={member} users={c.members} placeholder={gone ? honor.name : ''} onChange={setMember} />
           ) : (
             <label className="tk-field">
               <span className="tk-label"><Building2 size={14} />الاسم أو المؤسسة</span>
@@ -105,8 +97,6 @@ export const HonorForm: React.FC<{ c: HonorsController; honor: Honor | null; mob
   const save = async () => {
     if (!contribution.trim()) return warn('اكتب ماذا قدّم');
     if (!appreciation.trim()) return warn('اكتب نوع التقدير');
-    if (when === 'date' && !date) return warn('اختر تاريخ التكريم');
-    if (when === 'meeting' && !meeting) return warn('اختر الاجتماع');
     setSaving(true);
     try {
       await c.save({
@@ -117,8 +107,6 @@ export const HonorForm: React.FC<{ c: HonorsController; honor: Honor | null; mob
         name: inside ? null : name.trim(),
         contribution: contribution.trim(),
         appreciation: appreciation.trim(),
-        honored_on: when === 'date' ? date : null,
-        meeting_id: when === 'meeting' ? Number(meeting) : null,
       });
     } catch (e) {
       warn((e as Error).message);
@@ -160,24 +148,6 @@ export const HonorForm: React.FC<{ c: HonorsController; honor: Honor | null; mob
           <span className="tk-label"><Award size={14} />نوع التقدير</span>
           <input className="tk-input" value={appreciation} maxLength={255} onChange={e => setAppreciation(e.target.value)} />
         </label>
-
-        {/* Its day, or the meeting it was given in */}
-        <div className="tk-seg two">
-          <button type="button" className={when === 'date' ? 'on' : ''} onClick={() => setWhen('date')}><CalendarDays size={15} />تاريخ التكريم</button>
-          <button type="button" className={when === 'meeting' ? 'on' : ''} onClick={() => setWhen('meeting')}><Briefcase size={15} />اجتماع</button>
-        </div>
-        {when === 'date' ? (
-          <label className="tk-field">
-            <span className="tk-label"><CalendarDays size={14} />تاريخ التكريم</span>
-            <DateInput className="tk-input" type="date" value={date} onChange={e => setDate(e.target.value)} />
-          </label>
-        ) : (
-          <AppSelect
-            mobile={mobile} label="الاجتماع" icon={Briefcase} value={meeting} placeholder=""
-            options={c.options.meetings.map(m => ({ value: String(m.id), label: `${m.topic} — ${dayText(m.date)}` }))}
-            onChange={setMeeting}
-          />
-        )}
       </div>
     </SidePanel>
   );

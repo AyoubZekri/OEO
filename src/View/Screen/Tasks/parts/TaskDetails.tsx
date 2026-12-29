@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ClipboardList, MessagesSquare, Send, Loader2, AlertCircle, CheckCircle2, UserRound, FileText, ArrowLeftRight, Clock, ExternalLink, Mic, Check, CheckCheck, RotateCcw,
+  CalendarClock, ClipboardList, MessagesSquare, Send, Loader2, AlertCircle, CheckCircle2, UserRound, FileText, ArrowLeftRight, Clock, ExternalLink, Mic, Check, CheckCheck, RotateCcw,
   Pencil, Trash2, X, Copy, Lock, ChevronUp, ChevronLeft,
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -13,26 +13,30 @@ import { VoicePlayer } from './VoicePlayer';
 import { initials, parseDate } from '../../../shared/dates';
 import { useTaskChat } from '../useTasks';
 import {
-  dateText, dueText, EVENT_LINK, eventLink, isOpen, NATURE_META, SET_STATUSES, shownStatus, sourceMeta, STATUS_META, STATUSES, type Task, type TaskMessage, type TaskStatus,
+  dateText, dueText, EVENT_LINK, eventLink, isOpen, KIND_META, kindOf, NATURE_META, SET_STATUSES, shownStatus, sourceMeta, STATUS_META, STATUSES, type Task, type TaskMessage, type TaskStatus,
 } from '../taskUtils';
 
 /**
  * A task, to read only (its actions are in the ⋮ menu of its row): a head in its kind's colour (urgent red, appointment
- * orange, voice note blue, normal white) with its kind, title, status and nature; the deadline and what is left (only
+ * orange, normal white) with its kind, title, status and nature; the deadline and what is left (only
  * when it has one); who does it and who gave it; then its recording and details — one block.
  * withEvent (management): an appointment's task opens its event («عرض المباراة»…).
  * onChat: its conversation in a box of its own (the last message; new ones glow and say how many), opened from it.
  */
-export const TaskDetails: React.FC<{ task: Task; mobile: boolean; onClose: () => void; withEvent?: boolean; /** No longer shown inside (the chat has its own button on the row) */ onChat?: () => void }> = ({
-  task: t, mobile, onClose, withEvent,
+export const TaskDetails: React.FC<{ task: Task; mobile: boolean; onClose: () => void; withEvent?: boolean; /** No longer shown inside (the chat has its own button on the row) */ onChat?: () => void; /** «تعديل» beside «إغلاق» */ onEdit?: () => void; layer?: 1 | 2 | 3 }> = ({
+  task: t, mobile, onClose, withEvent, onEdit, layer,
 }) => {
   const navigate = useNavigate();
   // Its status: none for a new one (on time)
   const s = shownStatus(t);
   const src = sourceMeta(t);
+  const kind = kindOf(t);
+  const meta = KIND_META[kind];
   const nature = NATURE_META[t.nature];
   const late = t.overdue && isOpen(t);
   const live = t.kind === 'urgent' && isOpen(t);
+
+  const mineAlone = !!t.appointment && !!t.own;
 
   const people = [
     { label: 'المكلّف', name: t.assignee?.name || '—' },
@@ -42,15 +46,23 @@ export const TaskDetails: React.FC<{ task: Task; mobile: boolean; onClose: () =>
   return (
     <SidePanel
       mobile={mobile}
-      icon={ClipboardList}
-      title="تفاصيل المهمة"
+      // A «موعد توقيتي», or one opened over another window: a dialog on phones too
+      sheet={!!t.appointment || !!layer}
+      layer={layer}
+      icon={t.appointment ? CalendarClock : ClipboardList}
+      title={t.appointment ? 'موعد توقيتي' : 'تفاصيل المهمة'}
       onClose={onClose}
-      footer={mobile ? undefined : <div className="tk-actions"><button type="button" className="btn-cancel tk-dlg-btn tk-actions-side" onClick={onClose}>إغلاق</button></div>}
+      footer={mobile && !onEdit ? undefined : (
+        <div className="tk-actions">
+          {onEdit && <button type="button" className={`tk-btn primary ${mobile ? 'block' : ''}`} onClick={onEdit}><Pencil size={16} />تعديل</button>}
+          {!mobile && <button type="button" className="btn-cancel tk-dlg-btn tk-actions-side" onClick={onClose}>إغلاق</button>}
+        </div>
+      )}
     >
       <div className="tsk-d">
-        <section className={`tsk-d-hero kind-${t.kind} ${live ? 'live' : ''}`}>
+        <section className={`tsk-d-hero kind-${kind} ${live ? 'live' : ''}`}>
           <div className="tsk-d-hero-top">
-            <span className="tsk-d-pill">{live && <span className="tsk-live" aria-hidden="true" />}<src.icon size={13} />{src.label}</span>
+            <span className="tsk-d-pill">{live && <span className="tsk-live" aria-hidden="true" />}<meta.icon size={13} />{meta.label}</span>
             {s && <span className={`tsk-d-pill status tone-${s.tone}`}><s.icon size={13} />{s.label}</span>}
           </div>
           <h2 className={t.title.length > 150 ? 'long' : ''}>{t.title}</h2>
@@ -63,7 +75,7 @@ export const TaskDetails: React.FC<{ task: Task; mobile: boolean; onClose: () =>
               <ExternalLink size={14} />{EVENT_LINK[t.event.type].open}
             </button>
           )}
-          <span className="tsk-d-hero-mark" aria-hidden="true"><src.icon size={88} strokeWidth={1.4} /></span>
+          <span className="tsk-d-hero-mark" aria-hidden="true"><meta.icon size={88} strokeWidth={1.4} /></span>
         </section>
 
         {/* One block: the deadline with its date beside the assignee, who gave it, then the recording and the details */}
@@ -72,23 +84,28 @@ export const TaskDetails: React.FC<{ task: Task; mobile: boolean; onClose: () =>
             <div className={`tsk-d-cell ${late ? 'late' : ''}`}>
               <span className="tsk-d-cell-icon">{late ? <AlertCircle size={18} /> : <Clock size={18} />}</span>
               <span>
-                <small>آخر أجل</small>
+                <small>{t.appointment ? 'الموعد' : 'آخر أجل'}</small>
                 <strong>{t.due_at ? dueText(t) : 'بلا أجل'}</strong>
                 {t.due_at && <em dir="ltr">{dateText(t.due_at)}</em>}
               </span>
             </div>
-            <div className="tsk-d-cell">
-              <span className="tsk-d-avatar">{people[0].name === '—' ? <UserRound size={18} /> : initials(people[0].name)}</span>
-              <span>
-                <small>{people[0].label}</small>
-                <strong>{people[0].name}</strong>
-              </span>
+            {/* My own «موعد توقيتي»: no one else is in it */}
+            {!mineAlone && (
+              <div className="tsk-d-cell">
+                <span className="tsk-d-avatar">{people[0].name === '—' ? <UserRound size={18} /> : initials(people[0].name)}</span>
+                <span>
+                  <small>{people[0].label}</small>
+                  <strong>{people[0].name}</strong>
+                </span>
+              </div>
+            )}
+          </div>
+          {!mineAlone && (
+            <div className="tsk-d-row">
+              <small>{people[1].label}</small>
+              <strong>{people[1].name}</strong>
             </div>
-          </div>
-          <div className="tsk-d-row">
-            <small>{people[1].label}</small>
-            <strong>{people[1].name}</strong>
-          </div>
+          )}
           {t.audio_url && (
             <div className="tsk-d-part">
               <h4><Mic size={15} />التسجيل</h4>

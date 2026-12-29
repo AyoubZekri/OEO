@@ -10,6 +10,7 @@ import type { TasksAdmin } from '../useTasks';
 import { warn, warnUnlessServer } from './formWarn';
 import { NATURE_META, type Task, type TaskNature } from '../taskUtils';
 import { StepPicker } from './TaskForm';
+import { VoiceDays } from './VoiceDays';
 import { useAuth } from '../../../../core/context/AuthContext';
 import { DateInput } from '../../../shared/DateInput';
 import { parseDate, toApiDate, toInputDate } from '../../../shared/dates';
@@ -21,6 +22,7 @@ const IN_WINDOW = Capacitor.isNativePlatform();
  * A voice note, one step at a time (bottom sheets on the phone, dialogs on the computer): first a reminder, a task or an
  * appointment («موعد»: the voice, then its date and time, for me alone — reminded 24 hours and one hour before).
  * A reminder: for me alone (private, no member, no nature to choose): the voice, then its words and its recording.
+ * An appointment: its day among the next seven, then the voice, saved at once (VoiceDays).
  * A task: its nature, then is it private, then the voice — the listening one (it records as soon as it opens, the
  * words written as they are said, and stops by itself once the speaker pauses, like Google's voice window), then its
  * words (corrected by typing), its recording and who it is for. Given at once, with no deadline.
@@ -34,7 +36,7 @@ export const VoiceTaskForm: React.FC<{ c: TasksAdmin; task?: Task; mobile: boole
   // An appointment: its date and time
   const [appointment, setAppointment] = useState(!!task?.appointment);
   const [when, setWhen] = useState(task?.appointment ? toInputDate(task.due_at) : '');
-  const [step, setStep] = useState<'what' | 'nature' | 'private' | 'listen' | 'details'>(task ? 'details' : 'what');
+  const [step, setStep] = useState<'what' | 'days' | 'nature' | 'private' | 'listen' | 'details'>(task ? 'details' : 'what');
   // The last dialog reached once: a choice changed from there goes back to it
   const [reached, setReached] = useState(!!task);
   // Google's voice window open (the Android app)
@@ -135,8 +137,19 @@ export const VoiceTaskForm: React.FC<{ c: TasksAdmin; task?: Task; mobile: boole
           setReminder(k === 'reminder');
           setAppointment(k === 'appointment');
           if (k === 'task') return setStep('nature');
+          if (k === 'appointment') return setStep('days');
           toVoice();
         }}
+      />
+    );
+  }
+  // An appointment: its day, then the voice, saved at once (see VoiceDays); this form only when it could not be
+  if (step === 'days') {
+    return (
+      <VoiceDays
+        c={c} me={me} mobile={mobile}
+        onBack={() => { setAppointment(false); setStep('what'); }}
+        onCorrect={(said, voice, at) => { setText(said); setAudio(voice); setWhen(at); setReached(true); setStep('details'); }}
       />
     );
   }
